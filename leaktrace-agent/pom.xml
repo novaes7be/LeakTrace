@@ -14,6 +14,60 @@
     <name>LeakTrace :: leaktrace-agent</name>
     <description>Java agent: premain, instrumentacao ByteBuddy, jar shaded.</description>
 
+    <properties>
+        <!-- premain, injecao no bootstrap e jars montados so rodam de verdade em outra JVM
+             (testes *IT deste modulo e integration-tests), fora da cobertura do JaCoCo. -->
+        <jacoco.minimum.line>0.60</jacoco.minimum.line>
+        <jacoco.minimum.branch>0.50</jacoco.minimum.branch>
+        <bootstrap.jar>${project.build.directory}/${project.build.finalName}-bootstrap.jar</bootstrap.jar>
+    </properties>
+
+    <dependencies>
+        <dependency>
+            <groupId>io.github.novaes7be</groupId>
+            <artifactId>leaktrace-annotations</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>io.github.novaes7be</groupId>
+            <artifactId>leaktrace-core</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>io.github.novaes7be</groupId>
+            <artifactId>leaktrace-taint-engine</artifactId>
+            <version>${project.version}</version>
+        </dependency>
+        <dependency>
+            <groupId>io.github.novaes7be</groupId>
+            <artifactId>leaktrace-rules</artifactId>
+            <version>${project.version}</version>
+        </dependency>
+        <dependency>
+            <groupId>io.github.novaes7be</groupId>
+            <artifactId>leaktrace-sinks</artifactId>
+            <version>${project.version}</version>
+        </dependency>
+        <dependency>
+            <groupId>io.github.novaes7be</groupId>
+            <artifactId>leaktrace-reporter</artifactId>
+            <version>${project.version}</version>
+        </dependency>
+        <dependency>
+            <groupId>net.bytebuddy</groupId>
+            <artifactId>byte-buddy</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>io.github.novaes7be</groupId>
+            <artifactId>leaktrace-core</artifactId>
+            <classifier>test-fixtures</classifier>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>net.bytebuddy</groupId>
+            <artifactId>byte-buddy-agent</artifactId>
+            <scope>test</scope>
+        </dependency>
+    </dependencies>
+
     <build>
         <plugins>
             <plugin>
@@ -24,6 +78,137 @@
                     <execution>
                         <id>enforce-module-boundaries</id>
                         <phase>none</phase>
+                    </execution>
+                </executions>
+            </plugin>
+            <plugin>
+                <!-- O shade substitui o jar principal; sem isto, um build sem clean reaproveita o
+                     jar ja sombreado e o shade falha com entrada duplicada. -->
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-jar-plugin</artifactId>
+                <configuration>
+                    <forceCreation>true</forceCreation>
+                </configuration>
+            </plugin>
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-shade-plugin</artifactId>
+                <executions>
+                    <!-- 1) leaktrace-bootstrap.jar: annotations, core, engine e agent.bridge. -->
+                    <execution>
+                        <id>bootstrap-jar</id>
+                        <phase>package</phase>
+                        <goals>
+                            <goal>shade</goal>
+                        </goals>
+                        <configuration>
+                            <shadedArtifactAttached>true</shadedArtifactAttached>
+                            <shadedClassifierName>bootstrap</shadedClassifierName>
+                            <createDependencyReducedPom>false</createDependencyReducedPom>
+                            <artifactSet>
+                                <includes>
+                                    <include>io.github.novaes7be:leaktrace-agent</include>
+                                    <include>io.github.novaes7be:leaktrace-annotations</include>
+                                    <include>io.github.novaes7be:leaktrace-core</include>
+                                    <include>io.github.novaes7be:leaktrace-taint-engine</include>
+                                </includes>
+                            </artifactSet>
+                            <filters>
+                                <filter>
+                                    <artifact>io.github.novaes7be:leaktrace-agent</artifact>
+                                    <includes>
+                                        <include>io/github/novaes7be/leaktrace/agent/bridge/**</include>
+                                    </includes>
+                                </filter>
+                                <filter>
+                                    <artifact>*:*</artifact>
+                                    <excludes>
+                                        <exclude>META-INF/maven/**</exclude>
+                                    </excludes>
+                                </filter>
+                            </filters>
+                        </configuration>
+                    </execution>
+                    <!-- 2) jar do -javaagent: agent, rules, sinks, reporter, ByteBuddy relocado
+                         e o bootstrap jar como recurso. Core/engine/bridge ficam so no bootstrap. -->
+                    <execution>
+                        <id>agent-jar</id>
+                        <phase>package</phase>
+                        <goals>
+                            <goal>shade</goal>
+                        </goals>
+                        <configuration>
+                            <createDependencyReducedPom>false</createDependencyReducedPom>
+                            <artifactSet>
+                                <includes>
+                                    <include>io.github.novaes7be:leaktrace-agent</include>
+                                    <include>io.github.novaes7be:leaktrace-rules</include>
+                                    <include>io.github.novaes7be:leaktrace-sinks</include>
+                                    <include>io.github.novaes7be:leaktrace-reporter</include>
+                                    <include>net.bytebuddy:byte-buddy</include>
+                                </includes>
+                            </artifactSet>
+                            <filters>
+                                <filter>
+                                    <artifact>io.github.novaes7be:leaktrace-agent</artifact>
+                                    <excludes>
+                                        <exclude>io/github/novaes7be/leaktrace/agent/bridge/**</exclude>
+                                    </excludes>
+                                </filter>
+                                <filter>
+                                    <artifact>*:*</artifact>
+                                    <excludes>
+                                        <exclude>META-INF/maven/**</exclude>
+                                        <exclude>**/module-info.class</exclude>
+                                        <!-- Adaptador opcional do ByteBuddy para a ClassFile API (Java 24+);
+                                             o shade nao reloca caminhos em META-INF/versions. -->
+                                        <exclude>META-INF/versions/**</exclude>
+                                        <exclude>META-INF/LICENSE*</exclude>
+                                        <exclude>META-INF/NOTICE*</exclude>
+                                    </excludes>
+                                </filter>
+                            </filters>
+                            <relocations>
+                                <relocation>
+                                    <pattern>net.bytebuddy</pattern>
+                                    <shadedPattern>io.github.novaes7be.leaktrace.shaded.bytebuddy</shadedPattern>
+                                </relocation>
+                            </relocations>
+                            <transformers>
+                                <transformer implementation="org.apache.maven.plugins.shade.resource.ServicesResourceTransformer"/>
+                                <transformer implementation="org.apache.maven.plugins.shade.resource.ManifestResourceTransformer">
+                                    <manifestEntries>
+                                        <Premain-Class>io.github.novaes7be.leaktrace.agent.LeakTraceAgent</Premain-Class>
+                                        <Agent-Class>io.github.novaes7be.leaktrace.agent.LeakTraceAgent</Agent-Class>
+                                        <Can-Redefine-Classes>true</Can-Redefine-Classes>
+                                        <Can-Retransform-Classes>true</Can-Retransform-Classes>
+                                    </manifestEntries>
+                                </transformer>
+                                <transformer implementation="org.apache.maven.plugins.shade.resource.IncludeResourceTransformer">
+                                    <resource>leaktrace-bootstrap.jar</resource>
+                                    <file>${bootstrap.jar}</file>
+                                </transformer>
+                            </transformers>
+                        </configuration>
+                    </execution>
+                </executions>
+            </plugin>
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-failsafe-plugin</artifactId>
+                <configuration>
+                    <systemPropertyVariables>
+                        <leaktrace.agent.jar>${project.build.directory}/${project.build.finalName}.jar</leaktrace.agent.jar>
+                        <leaktrace.bootstrap.jar>${bootstrap.jar}</leaktrace.bootstrap.jar>
+                        <leaktrace.test.classes>${project.build.testOutputDirectory}</leaktrace.test.classes>
+                    </systemPropertyVariables>
+                </configuration>
+                <executions>
+                    <execution>
+                        <goals>
+                            <goal>integration-test</goal>
+                            <goal>verify</goal>
+                        </goals>
                     </execution>
                 </executions>
             </plugin>
