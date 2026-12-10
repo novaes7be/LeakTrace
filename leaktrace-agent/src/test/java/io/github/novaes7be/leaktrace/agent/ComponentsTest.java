@@ -24,7 +24,7 @@ class ComponentsTest {
         assertEquals(List.of("br.cnpj", "br.cpf", "card.pan"), components.rules().stream().map(Rule::id).toList());
         assertEquals(List.of("exception.message", "http.header", "http.jackson", "http.servlet", "log.slf4j"),
             components.sinks().stream().map(Sink::id).toList());
-        assertEquals(List.of("terminal"), components.reporters().stream().map(Reporter::id).toList());
+        assertEquals(List.of("json", "terminal"), components.reporters().stream().map(Reporter::id).toList());
     }
 
     @Test

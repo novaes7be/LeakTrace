@@ -25,13 +25,15 @@ final class DemoAppProcess implements AutoCloseable {
     private final Process process;
     private final Path stdout;
     private final Path stderr;
+    private final Path report;
     private final int port;
     private final HttpClient http = HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(5)).build();
 
-    private DemoAppProcess(Process process, Path stdout, Path stderr, int port) {
+    private DemoAppProcess(Process process, Path stdout, Path stderr, Path report, int port) {
         this.process = process;
         this.stdout = stdout;
         this.stderr = stderr;
+        this.report = report;
         this.port = port;
     }
 
@@ -40,15 +42,17 @@ final class DemoAppProcess implements AutoCloseable {
         int port = freePort();
         Path out = Files.createTempFile(workDir, "demo-out-", ".log");
         Path err = Files.createTempFile(workDir, "demo-err-", ".log");
+        Path report = workDir.resolve("report-" + port + ".json");
         List<String> command = new ArrayList<>();
         command.add(Path.of(System.getProperty("java.home"), "bin", "java").toString());
         if (agentArgs != null) {
             String agent = "-javaagent:" + System.getProperty("leaktrace.agent.jar");
             command.add(agentArgs.isEmpty() ? agent : agent + "=" + agentArgs);
+            command.add("-Dleaktrace.report.json=" + report);
         }
         command.addAll(List.of("-jar", System.getProperty("leaktrace.demo.jar"), "--server.port=" + port));
         Process process = new ProcessBuilder(command).redirectOutput(out.toFile()).redirectError(err.toFile()).start();
-        DemoAppProcess demo = new DemoAppProcess(process, out, err, port);
+        DemoAppProcess demo = new DemoAppProcess(process, out, err, report, port);
         demo.awaitStarted();
         return demo;
     }
@@ -72,6 +76,11 @@ final class DemoAppProcess implements AutoCloseable {
 
     String stdout() throws IOException {
         return Files.readString(stdout);
+    }
+
+    /** Relatório JSON gravado pelo agente no shutdown (existe depois do {@link #close()}). */
+    Path report() {
+        return report;
     }
 
     String stderr() throws IOException {
