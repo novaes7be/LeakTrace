@@ -19,7 +19,7 @@ class ComponentsTest {
 
     @Test
     void discoversAllModulesThroughServiceLoader() {
-        Components components = Components.load(LeakTraceConfig.defaults(), loader);
+        Components components = Components.load(loader);
 
         assertEquals(List.of("br.cnpj", "br.cpf", "card.pan"), components.rules().stream().map(Rule::id).toList());
         assertEquals(List.of("exception.message", "http.header", "http.jackson", "http.servlet", "log.slf4j"),
@@ -33,9 +33,10 @@ class ComponentsTest {
             List.of(new RuleConfig("br.cnpj", false, Optional.empty(), Optional.empty()), RuleConfig.enabled("br.cpf")),
             List.of(), false, Severity.LOW);
 
-        Components components = Components.load(config, loader);
+        Components components = Components.load(loader);
 
-        assertEquals(List.of("br.cpf", "card.pan"), components.rules().stream().map(Rule::id).toList());
+        assertEquals(List.of("br.cpf", "card.pan"), components.activeRules(config).stream().map(Rule::id).toList());
+        assertEquals(3, components.activeRules(LeakTraceConfig.defaults()).size());
         assertTrue(Components.isEnabled(config, "nao.configurada"));
         components.reporters().forEach(Reporter::close);
     }

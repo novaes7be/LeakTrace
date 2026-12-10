@@ -32,6 +32,17 @@ class EventPipelineTest {
     }
 
     @Test
+    void reconfigureSwapsFilterAndKeepsReporters() {
+        EventPipeline pipeline = new EventPipeline(LeakTraceConfig.defaults(), List.of(reporter));
+        pipeline.accept(List.of(TestData.event(SensitiveType.CPF, Severity.HIGH)));
+
+        pipeline.reconfigure(new LeakTraceConfig(List.of(), List.of(), false, Severity.CRITICAL));
+        pipeline.accept(List.of(TestData.event(SensitiveType.CPF, Severity.HIGH)));
+
+        assertEquals(1, reporter.events().size());
+    }
+
+    @Test
     void filtersAllowlistedCallSites() {
         String callSite = TestData.CALL_SITE.className() + "*";
         EventPipeline pipeline = new EventPipeline(new LeakTraceConfig(List.of(),

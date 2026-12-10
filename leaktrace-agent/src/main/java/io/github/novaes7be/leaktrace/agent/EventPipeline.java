@@ -15,21 +15,33 @@ import java.util.function.Consumer;
  */
 final class EventPipeline implements Consumer<List<TaintEvent>>, AutoCloseable {
 
-    private final Severity minimum;
-    private final AllowlistMatcher allowlist;
+    /** Filtro trocado de uma vez na reconfiguração; leitores veem o antigo ou o novo, nunca uma mistura. */
+    private record Filter(Severity minimum, AllowlistMatcher allowlist) {
+    }
+
+    private volatile Filter filter;
     private final List<Reporter> reporters;
     private final AtomicBoolean closed = new AtomicBoolean();
 
     EventPipeline(LeakTraceConfig config, List<Reporter> reporters) {
-        this.minimum = config.minimumSeverity();
-        this.allowlist = new AllowlistMatcher(config.allowlist());
+        this.filter = filter(config);
         this.reporters = List.copyOf(reporters);
+    }
+
+    /** Troca severidade mínima e allowlist; os reporters continuam os mesmos. */
+    void reconfigure(LeakTraceConfig config) {
+        this.filter = filter(config);
+    }
+
+    private static Filter filter(LeakTraceConfig config) {
+        return new Filter(config.minimumSeverity(), new AllowlistMatcher(config.allowlist()));
     }
 
     @Override
     public void accept(List<TaintEvent> events) {
+        Filter current = filter;
         for (TaintEvent event : events) {
-            if (!event.severity().isAtLeast(minimum) || allowlist.isAllowed(event)) {
+            if (!event.severity().isAtLeast(current.minimum()) || current.allowlist().isAllowed(event)) {
                 continue;
             }
             for (Reporter reporter : reporters) {

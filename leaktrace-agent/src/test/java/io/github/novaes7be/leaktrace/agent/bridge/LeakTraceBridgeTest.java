@@ -6,6 +6,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import io.github.novaes7be.leaktrace.annotations.Action;
 import io.github.novaes7be.leaktrace.annotations.SensitiveType;
+import io.github.novaes7be.leaktrace.core.config.LeakTraceConfig;
 import io.github.novaes7be.leaktrace.core.taint.TaintInfo;
 import io.github.novaes7be.leaktrace.core.testing.FakeSinkPolicy;
 import io.github.novaes7be.leaktrace.engine.TaintEngine;
@@ -93,5 +94,27 @@ class LeakTraceBridgeTest {
         LeakTraceBridge.exitSink(99);
         assertTrue(LeakTraceBridge.enterSink(20));
         LeakTraceBridge.exitSink(20);
+    }
+
+    @Test
+    void reconfigureNeedsAnInstalledAgentAndNeverThrows() {
+        LeakTraceBridge.uninstall();
+        assertFalse(LeakTraceBridge.reconfigure(LeakTraceConfig.defaults()));
+        LeakTraceBridge.replacePolicy(FakeSinkPolicy.defaults());
+        assertFalse(LeakTraceBridge.isActive());
+        assertEquals(null, LeakTraceBridge.currentPolicy());
+
+        LeakTraceBridge.install(new TaintEngine(), List.of(), FakeSinkPolicy.defaults(), events -> { });
+        assertFalse(LeakTraceBridge.reconfigure(LeakTraceConfig.defaults()),
+            "sem quem aplique");
+        LeakTraceBridge.onReconfigure(config -> {
+            throw new IllegalStateException("falha simulada");
+        });
+        assertFalse(LeakTraceBridge.reconfigure(LeakTraceConfig.defaults()));
+        assertFalse(LeakTraceBridge.reconfigure(null));
+        LeakTraceBridge.onReconfigure(
+            config -> LeakTraceBridge.replacePolicy(FakeSinkPolicy.defaults().withAlertOnly()));
+        assertTrue(LeakTraceBridge.reconfigure(LeakTraceConfig.defaults()));
+        LeakTraceBridge.uninstall();
     }
 }
