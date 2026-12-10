@@ -2,6 +2,7 @@ package io.github.novaes7be.leaktrace.agent;
 
 import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import io.github.novaes7be.leaktrace.agent.bridge.LeakTraceBridge;
@@ -88,6 +89,35 @@ class SinkInstrumentationTest {
             .invoke(logger, "{} {}", (Object) new Object[] {"Ana", cpf});
 
         assertArrayEquals(new Object[] {"Ana", "[CPF]"}, (Object[]) calls(logger).get(0).get(1));
+    }
+
+    @Test
+    void delegationToTheSameSinkReportsOnce() throws Exception {
+        String token = taint("tok-alerta-0000", SensitiveType.TOKEN, Action.ALERT);
+        Object inner = newInstance("RecordingLogger");
+        Class<?> loggerType = Class.forName(APP + "TestLogger");
+        Object outer = Class.forName(APP + "DelegatingLogger").getConstructor(loggerType, boolean.class)
+            .newInstance(inner, false);
+
+        outer.getClass().getMethod("info", String.class, Object.class).invoke(outer, "t={}", token);
+
+        assertEquals(1, EVENTS.size());
+        assertEquals(List.of("t={}", token), calls(inner).get(0));
+    }
+
+    @Test
+    void exceptionInsideTheSinkKeepsLaterCallsInspected() throws Exception {
+        String token = taint("tok-alerta-0001", SensitiveType.TOKEN, Action.ALERT);
+        Object inner = newInstance("RecordingLogger");
+        Class<?> loggerType = Class.forName(APP + "TestLogger");
+        Object failing = Class.forName(APP + "DelegatingLogger").getConstructor(loggerType, boolean.class)
+            .newInstance(inner, true);
+
+        assertThrows(java.lang.reflect.InvocationTargetException.class, () -> failing.getClass()
+            .getMethod("info", String.class, Object.class).invoke(failing, "t={}", token));
+        inner.getClass().getMethod("info", String.class, Object.class).invoke(inner, "t={}", token);
+
+        assertEquals(2, EVENTS.size());
     }
 
     @Test
