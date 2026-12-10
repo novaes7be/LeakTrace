@@ -34,7 +34,7 @@ class AgentStartTest {
                 appended.add((JarFile) args[0]);
             }
             if (method.getReturnType() == boolean.class) {
-                return false;
+                return true;
             }
             return method.getReturnType().isArray() ? new Class<?>[0] : null;
         });
@@ -48,8 +48,8 @@ class AgentStartTest {
     }
 
     @Test
-    void starterInstallsBridgeWithDiscoveredComponents() {
-        EventPipeline pipeline = AgentStarter.start("minSeverity=LOW", instrumentation);
+    void starterInstallsBridgeWithDiscoveredComponents() throws IOException {
+        EventPipeline pipeline = AgentStarter.start("minSeverity=LOW", instrumentation, null);
 
         assertTrue(LeakTraceBridge.isActive());
         pipeline.close();
@@ -73,7 +73,7 @@ class AgentStartTest {
         }
         try (URLClassLoader loader = new URLClassLoader(new URL[] {resources.toUri().toURL()}, null)) {
             assertFalse(BootstrapInjector.isOnBootstrap());
-            assertTrue(BootstrapInjector.inject(instrumentation, loader));
+            assertTrue(BootstrapInjector.inject(instrumentation, loader).toString().endsWith(".jar"));
         }
         assertEquals(1, appended.size());
     }

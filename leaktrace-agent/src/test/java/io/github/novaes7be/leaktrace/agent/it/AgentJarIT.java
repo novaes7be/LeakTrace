@@ -20,6 +20,7 @@ import org.junit.jupiter.api.io.TempDir;
 class AgentJarIT {
 
     private static final String BASE = "io/github/novaes7be/leaktrace/";
+    private static final String LEAK_MAIN = "io.github.novaes7be.leaktrace.testapp.LeakMain";
     private static final List<String> BOOTSTRAP_PACKAGES = List.of(
         BASE + "annotations/", BASE + "core/", BASE + "engine/", BASE + "agent/bridge/");
 
@@ -72,11 +73,34 @@ class AgentJarIT {
         assertTrue(run.stderr.contains("desativado"), run.stderr);
     }
 
+    @Test
+    void passwordInExceptionMessageIsMaskedAndReported() throws Exception {
+        Run run = runChild("", LEAK_MAIN);
+        assertEquals(0, run.exit, run.stderr);
+        assertTrue(run.stderr.contains("CRITICAL PASSWORD [PASSWORD] em EXCEPTION exception.message"), run.stderr);
+        assertTrue(run.stderr.contains(LEAK_MAIN + "#main"), run.stderr);
+        assertTrue(run.stderr.contains("Resumo: 1 achado"), run.stderr);
+        assertFalse(run.stderr.contains("senha-teste-0000"), run.stderr);
+    }
+
+    @Test
+    void alertOnlyKeepsMessageButReports() throws Exception {
+        Run run = runChild("=alertOnly=true", LEAK_MAIN, "alert");
+        assertEquals(0, run.exit, run.stderr);
+        assertTrue(run.stderr.contains("Resumo: 1 achado"), run.stderr);
+    }
+
     private Run runChild(String agentArgs) throws Exception {
+        return runChild(agentArgs, ChildMain.class.getName());
+    }
+
+    private Run runChild(String agentArgs, String mainClass, String... appArgs) throws Exception {
         Path err = dir.resolve("stderr-" + System.nanoTime() + ".txt");
         String java = Path.of(System.getProperty("java.home"), "bin", "java").toString();
-        Process process = new ProcessBuilder(java, "-javaagent:" + agentJar + agentArgs,
-            "-cp", testClasses, ChildMain.class.getName())
+        List<String> command = new java.util.ArrayList<>(List.of(java, "-javaagent:" + agentJar + agentArgs,
+            "-cp", testClasses, mainClass));
+        command.addAll(List.of(appArgs));
+        Process process = new ProcessBuilder(command)
             .redirectError(err.toFile())
             .redirectOutput(ProcessBuilder.Redirect.DISCARD)
             .start();
