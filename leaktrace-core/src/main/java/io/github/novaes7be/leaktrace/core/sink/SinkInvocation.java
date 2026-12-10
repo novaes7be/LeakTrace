@@ -21,6 +21,9 @@ public interface SinkInvocation {
     /** Código da aplicação que fez a chamada. */
     CodeLocation callSite();
 
-    /** Consulta de taint para os argumentos. */
+    /** Consulta de taint para os argumentos e para texto. */
     TaintLookup taint();
+
+    /** Ação, severidade e regras efetivas para esta chamada. */
+    SinkPolicy policy();
 }
