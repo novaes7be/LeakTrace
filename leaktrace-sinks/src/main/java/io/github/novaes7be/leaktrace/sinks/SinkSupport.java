@@ -65,6 +65,32 @@ public final class SinkSupport {
         }
     }
 
+    /**
+     * Inspeciona um trecho de texto escrito por um sink (corpo de resposta em pedaços, por exemplo).
+     * {@code original} é o objeto do argumento, checado por identidade; {@code text} é o trecho
+     * efetivamente escrito, checado por conteúdo. Num {@code Replace}, a chave 0 traz o trecho
+     * mascarado ({@code String}); o sink traduz para os argumentos reais.
+     */
+    public static SinkOutcome inspectText(SinkInvocation invocation, String sinkId, SinkType type, Object original,
+                                          CharSequence text) {
+        try {
+            Scan scan = new Scan(invocation, sinkId, type);
+            String replaced = scan.text(original, text);
+            if (scan.events.isEmpty()) {
+                return SinkOutcome.clean();
+            }
+            if (scan.block) {
+                return new SinkOutcome.Block(scan.events);
+            }
+            if (replaced == null) {
+                return new SinkOutcome.Proceed(scan.events);
+            }
+            return new SinkOutcome.Replace(scan.events, Map.of(0, replaced));
+        } catch (Throwable error) {
+            return SinkOutcome.clean();
+        }
+    }
+
     /** Estado de uma inspeção; não sai deste método, então não segura objetos da aplicação. */
     private static final class Scan {
 
@@ -122,6 +148,17 @@ public final class SinkSupport {
                 return edits.isEmpty() ? null : Masker.apply(text, edits);
             }
             return null;
+        }
+
+        /** Trecho mascarado se houver achado com MASK; senão {@code null}. */
+        String text(Object original, CharSequence text) {
+            Optional<TaintInfo> whole = original == null ? Optional.empty() : invocation.taint().lookup(original);
+            if (whole.isPresent()) {
+                String masked = Masker.mask(whole.get().type(), text, policy.rules());
+                return record(whole.get(), masked) == Action.MASK ? masked : null;
+            }
+            List<Masker.Edit> edits = contentEdits(text);
+            return edits.isEmpty() ? null : Masker.apply(text, edits);
         }
 
         private List<Masker.Edit> contentEdits(CharSequence text) {

@@ -1,3 +1,5 @@
 io.github.novaes7be.leaktrace.sinks.Slf4jLogSink
 io.github.novaes7be.leaktrace.sinks.ThrowableMessageSink
 io.github.novaes7be.leaktrace.sinks.JacksonStringSink
+io.github.novaes7be.leaktrace.sinks.ServletBodySink
+io.github.novaes7be.leaktrace.sinks.ServletHeaderSink
