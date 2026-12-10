@@ -34,6 +34,8 @@ Revisão cruzada: A revisa B, B revisa C, C revisa A. Contratos do core exigem o
 | 5 | Integração e saída para CI | Vazamento #2 detectado; SARIF; starter Spring Boot; processor; benchmark de overhead |
 | 6 | Release | GitHub Action, docs de uso, publicação 0.1.0 no Maven Central |
 
+**Status (2026-12-10):** semanas 1 a 5 entregues no essencial: cinco vazamentos do demo mascarados e reportados (terminal, JSON, SARIF), GitHub Action e starter Spring Boot no CI. Pendentes antes da 0.1.0: benchmark de overhead (A5.1), publicação (A5.2, A6.2), processor (B3.2, B5.2), regras como segunda linha (B4.2), leitor YAML (A3.1). Itens parciais anotados no BACKLOG.
+
 Detalhe por dev e critérios de aceite em [BACKLOG.md](BACKLOG.md). Arquitetura em [ARQUITETURA.md](ARQUITETURA.md); onde fica cada coisa em [MAPA.md](MAPA.md).
 
 ## Definição de pronto (toda tarefa)

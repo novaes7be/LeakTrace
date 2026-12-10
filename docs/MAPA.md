@@ -11,16 +11,16 @@ Pacote base: `io.github.novaes7be.leaktrace.<pacote>`.
 | `leaktrace-bom/` | — | A | versões alinhadas para consumidores | nada (sem parent) | — |
 | `leaktrace-annotations/` | `annotations` | A | marcar fontes e supressões | nada | `@Sensitive`, `@Ignore`, `SensitiveType`, `Action` |
 | `leaktrace-core/` | `core` | A | contratos, eventos, configuração, fakes | annotations | `TaintEvent`, `Sink`, `Rule`, `Reporter`, `TaintLookup`, `SinkPolicy`, `LeakTraceConfig` |
-| `leaktrace-taint-engine/` | `engine` | A | mapa fraco por identidade e propagação | core | (semana 2) `WeakIdentityMap`, `TaintEngine` |
-| `leaktrace-agent/` | `agent` | A | premain, ByteBuddy, jar shaded | todos (montagem) | (semana 3) |
-| `leaktrace-rules/` | `rules` | B | detectores e allowlist | core | (semana 2) |
+| `leaktrace-taint-engine/` | `engine` | A | mapa fraco por identidade e busca por conteúdo | core | `TaintEngine`, `WeakIdentityMap`, `ContentIndex` |
+| `leaktrace-agent/` | `agent` | A | premain, ByteBuddy, jar shaded, ponte no bootstrap | todos (montagem) | `LeakTraceAgent`, `AgentStarter`, `Installer`, `ConfigPolicy`, `EventPipeline`, `bridge.LeakTraceBridge` |
+| `leaktrace-rules/` | `rules` | B | detectores e allowlist | core | `CpfRule`, `CnpjRule`, `CardRule`, `AllowlistMatcher` |
 | `leaktrace-processor/` | `processor` | B | validação de anotações no build | core | (semana 5) |
-| `leaktrace-sinks/` | `sinks` | C | LOG, HTTP_RESPONSE, EXCEPTION | core | (semanas 3–4) |
-| `leaktrace-reporter/` | `reporter` | C | terminal, JSON, SARIF | core | (semanas 2–5) |
+| `leaktrace-sinks/` | `sinks` | C | LOG, HTTP_RESPONSE, EXCEPTION | core | `Slf4jLogSink`, `ThrowableMessageSink`, `JacksonStringSink`, `ServletBodySink`, `ServletHeaderSink`, `Masker` |
+| `leaktrace-reporter/` | `reporter` | C | terminal, JSON, SARIF | core | `TerminalReporter`, `json.JsonReporter`, `sarif.SarifReporter` |
 | `leaktrace-spring-boot-starter/` | `spring` | C | propriedades `leaktrace.*` entregues ao agente (ADR-005) | montagem | `LeakTraceAutoConfiguration`, `LeakTraceProperties` |
-| `leaktrace-action/` | — | C | GitHub Action (SARIF + comentário no PR) | nenhum módulo Java | (semana 6) |
-| `integration-tests/` | `it` | B | ponta a ponta com agente | montagem | (semana 3+) |
-| `demo-app/` | `demo` | C | Spring Boot 4 com 3 vazamentos plantados | annotations | `DemoData`, `PlantedLeaksTest` |
+| `leaktrace-action/` | — | C | GitHub Action (SARIF + comentário no PR) | nenhum módulo Java | `action.yml`, `leaktrace_action.py` |
+| `integration-tests/` | `it` | B | ponta a ponta com agente | montagem | `LeaksWithAgentIT`, `SpringStarterIT`, `DemoAppProcess` |
+| `demo-app/` | `demo` | C | Spring Boot 4 com 5 vazamentos plantados | annotations, starter | `DemoData`, `PlantedLeaksTest`, `scripts/run-with-agent.sh` |
 
 Cada módulo tem um `README.md` com responsabilidade, dono, API pública e dependências.
 
@@ -57,9 +57,11 @@ Usar os fakes em outro módulo:
 | `pom.xml` | parent: versões, plugins, enforcer, Checkstyle, JaCoCo |
 | `mvnw`, `.mvn/` | Maven wrapper (Maven 3.10.0) |
 | `config/checkstyle/` | regras de estilo e supressões |
-| `.github/workflows/ci.yml` | build e testes em PR, Java 17 e 21 |
+| `.github/workflows/ci.yml` | build e testes em PR, Java 17 e 21; testes da Action |
+| `.github/workflows/leaktrace-demo.yml` | demo com o agente e a Action (SARIF no Code Scanning, comentário no PR) |
 | `.github/CODEOWNERS` | donos por módulo |
 | `.github/pull_request_template.md`, `.github/ISSUE_TEMPLATE/` | templates |
+| `README.md` | uso: quickstart, configuração, saídas, limitações |
 | `docs/GUIA.md` | mapa de módulos, donos, contratos e regras |
 | `CONTRIBUTING.md`, `SECURITY.md`, `LICENSE` | contribuição, segurança, Apache-2.0 |
 
