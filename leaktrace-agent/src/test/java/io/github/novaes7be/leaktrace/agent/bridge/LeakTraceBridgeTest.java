@@ -80,4 +80,18 @@ class LeakTraceBridgeTest {
     private void install() {
         LeakTraceBridge.install(engine, List.of(), FakeSinkPolicy.defaults(), events -> { });
     }
+
+    @Test
+    void sinkNestingIsCountedPerSinkAndNeverNegative() {
+        assertTrue(LeakTraceBridge.enterSink(20));
+        assertFalse(LeakTraceBridge.enterSink(20));
+        assertTrue(LeakTraceBridge.enterSink(3));
+        LeakTraceBridge.exitSink(3);
+        LeakTraceBridge.exitSink(20);
+        LeakTraceBridge.exitSink(20);
+        LeakTraceBridge.exitSink(20);
+        LeakTraceBridge.exitSink(99);
+        assertTrue(LeakTraceBridge.enterSink(20));
+        LeakTraceBridge.exitSink(20);
+    }
 }

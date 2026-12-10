@@ -28,6 +28,7 @@ public final class LeakTraceBridge {
 
     private static final AtomicLong ERRORS = new AtomicLong();
     private static final ThreadLocal<int[]> DEPTH = new ThreadLocal<>();
+    private static final ThreadLocal<int[]> SINK_DEPTH = new ThreadLocal<>();
     private static volatile State state;
 
     private LeakTraceBridge() {
@@ -117,6 +118,33 @@ public final class LeakTraceBridge {
             return null;
         } finally {
             exit();
+        }
+    }
+
+    /**
+     * Entra num método de sink. {@code false} se a thread já está dentro do mesmo sink: delegação
+     * ({@code ResponseFacade} → {@code Response}, {@code print} → {@code write}) não é inspecionada
+     * de novo, senão o mesmo dado geraria um evento por camada. Toda chamada deve ter um
+     * {@link #exitSink} correspondente (advice de saída, inclusive com exceção).
+     */
+    public static boolean enterSink(int sink) {
+        int[] depth = SINK_DEPTH.get();
+        if (depth == null || depth.length <= sink) {
+            int[] grown = new int[Math.max(sink + 1, 8)];
+            if (depth != null) {
+                System.arraycopy(depth, 0, grown, 0, depth.length);
+            }
+            depth = grown;
+            SINK_DEPTH.set(depth);
+        }
+        return depth[sink]++ == 0;
+    }
+
+    /** Sai de um método de sink; nunca deixa o contador negativo. */
+    public static void exitSink(int sink) {
+        int[] depth = SINK_DEPTH.get();
+        if (depth != null && sink < depth.length && depth[sink] > 0) {
+            depth[sink]--;
         }
     }
 
