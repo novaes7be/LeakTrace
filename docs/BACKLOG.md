@@ -186,8 +186,8 @@ Marco: 0.1.0 publicado no Maven Central; Action usável em outro repositório.
 - [ ] Tabela de regras com id, tipo, severidade padrão, exemplos sintéticos e formato da máscara em `leaktrace-rules/README.md`.
 
 ### C6.1 GitHub Action (action). Depende de C5.1
-- [ ] `action.yml` (composite) que publica o SARIF via `github/codeql-action/upload-sarif` e comenta o resumo no PR.
-- [ ] Workflow de exemplo neste repositório usando a Action no demo-app.
+- [x] `action.yml` (composite) que publica o SARIF via `github/codeql-action/upload-sarif` e comenta o resumo no PR.
+- [x] Workflow de exemplo neste repositório usando a Action no demo-app.
 
 ### C6.2 Documentação de uso (docs, README)
 - [ ] README raiz com quickstart (agente em app qualquer e via starter), configuração, saídas e limitações.
