@@ -17,6 +17,13 @@
     <!-- Os jars do agente e do demo sao usados como arquivos (JVM filha), nunca no classpath:
          as dependencias existem para ordenar o reactor e sao copiadas em target/it-jars. -->
     <dependencies>
+        <!-- Leitura do relatório JSON gravado pela JVM filha. -->
+        <dependency>
+            <groupId>io.github.novaes7be</groupId>
+            <artifactId>leaktrace-reporter</artifactId>
+            <version>${project.version}</version>
+            <scope>test</scope>
+        </dependency>
         <dependency>
             <groupId>io.github.novaes7be</groupId>
             <artifactId>leaktrace-agent</artifactId>

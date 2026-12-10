@@ -4,8 +4,12 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import io.github.novaes7be.leaktrace.core.event.TaintEvent;
+import io.github.novaes7be.leaktrace.reporter.json.JsonReport;
 import java.net.http.HttpResponse;
+import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.List;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
@@ -87,6 +91,14 @@ class LeaksWithAgentIT {
         assertTrue(stderr.contains("demo.DiagnosticsController#diagnostics"), stderr);
         assertTrue(stderr.contains("CRITICAL TOKEN [TOKEN] em HTTP_RESPONSE http.servlet"), stderr);
         assertTrue(stderr.contains("Resumo: 5 achados"), stderr);
+
+        String json = Files.readString(demo.report());
+        assertFalse(json.contains(CPF) || json.contains(WRONG_PASSWORD) || json.contains(TOKEN), "valor real no JSON");
+        List<TaintEvent> events = JsonReport.read(demo.report()).events();
+        assertEquals(5, events.size());
+        assertEquals(List.of("exception.message/[PASSWORD]", "http.header/[TOKEN]", "http.jackson/[TOKEN]",
+                "http.servlet/[TOKEN]", "log.slf4j/" + MASKED_CPF),
+            events.stream().map(e -> e.sink().sinkId() + "/" + e.maskedValue()).sorted().toList());
         assertFalse(stderr.contains(CPF) || stderr.contains(WRONG_PASSWORD) || stderr.contains(TOKEN),
             "valor real na saída do agente");
     }

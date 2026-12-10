@@ -5,6 +5,11 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import io.github.novaes7be.leaktrace.annotations.SensitiveType;
+import io.github.novaes7be.leaktrace.core.event.TaintEvent;
+import io.github.novaes7be.leaktrace.core.sink.SinkType;
+import io.github.novaes7be.leaktrace.reporter.json.JsonReport;
+import io.github.novaes7be.leaktrace.reporter.json.JsonReporter;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -71,6 +76,7 @@ class AgentJarIT {
         Run run = runChild("=foo=bar");
         assertEquals(4, run.exit, run.stderr);
         assertTrue(run.stderr.contains("desativado"), run.stderr);
+        assertFalse(Files.exists(run.report), "agente desativado não grava relatório");
     }
 
     @Test
@@ -81,6 +87,14 @@ class AgentJarIT {
         assertTrue(run.stderr.contains(LEAK_MAIN + "#main"), run.stderr);
         assertTrue(run.stderr.contains("Resumo: 1 achado"), run.stderr);
         assertFalse(run.stderr.contains("senha-teste-0000"), run.stderr);
+
+        assertFalse(Files.readString(run.report).contains("senha-teste-0000"), "valor real no JSON");
+        List<TaintEvent> events = JsonReport.read(run.report).events();
+        assertEquals(1, events.size());
+        assertEquals(SensitiveType.PASSWORD, events.get(0).dataType());
+        assertEquals("[PASSWORD]", events.get(0).maskedValue());
+        assertEquals(SinkType.EXCEPTION, events.get(0).sink().type());
+        assertEquals(LEAK_MAIN, events.get(0).sink().callSite().className());
     }
 
     @Test
@@ -100,14 +114,17 @@ class AgentJarIT {
         List<String> command = new java.util.ArrayList<>(List.of(java, "-javaagent:" + agentJar + agentArgs,
             "-cp", testClasses, mainClass));
         command.addAll(List.of(appArgs));
+        Path workDir = Files.createTempDirectory(dir, "child-");
         Process process = new ProcessBuilder(command)
+            .directory(workDir.toFile())
             .redirectError(err.toFile())
             .redirectOutput(ProcessBuilder.Redirect.DISCARD)
             .start();
         assertTrue(process.waitFor(60, TimeUnit.SECONDS), "JVM filha não terminou");
-        return new Run(process.exitValue(), Files.readString(err));
+        return new Run(process.exitValue(), Files.readString(err), workDir.resolve(JsonReporter.DEFAULT_FILE));
     }
 
-    private record Run(int exit, String stderr) {
+    /** @param report relatório JSON no diretório da JVM filha (caminho padrão) */
+    private record Run(int exit, String stderr, Path report) {
     }
 }
