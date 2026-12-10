@@ -26,7 +26,7 @@ annotations/rules -> taint-engine -> sinks -> TaintEvent (core) -> reporter
 
 ## Contratos (core): não alterar sem aprovação dos 3 devs
 TaintEvent, Sink, Rule, Reporter (pacotes core.event, core.sink, core.rule, core.report).
-Também em core: TaintLookup (visão do motor para sinks) e LeakTraceConfig.
+Também em core: TaintLookup (identidade + busca por conteúdo), SinkPolicy (política por chamada) e LeakTraceConfig. Ver ADR-004.
 
 ## Regras de dependência (verificadas no build)
 - Módulo de biblioteca depende apenas de core e annotations (maven-enforcer).

@@ -10,7 +10,7 @@ Pacote base: `io.github.novaes7be.leaktrace.<pacote>`.
 |-----------|--------|------|------------------|------------|------------------|
 | `leaktrace-bom/` | — | A | versões alinhadas para consumidores | nada (sem parent) | — |
 | `leaktrace-annotations/` | `annotations` | A | marcar fontes e supressões | nada | `@Sensitive`, `@Ignore`, `SensitiveType`, `Action` |
-| `leaktrace-core/` | `core` | A | contratos, eventos, configuração, fakes | annotations | `TaintEvent`, `Sink`, `Rule`, `Reporter`, `TaintLookup`, `LeakTraceConfig` |
+| `leaktrace-core/` | `core` | A | contratos, eventos, configuração, fakes | annotations | `TaintEvent`, `Sink`, `Rule`, `Reporter`, `TaintLookup`, `SinkPolicy`, `LeakTraceConfig` |
 | `leaktrace-taint-engine/` | `engine` | A | mapa fraco por identidade e propagação | core | (semana 2) `WeakIdentityMap`, `TaintEngine` |
 | `leaktrace-agent/` | `agent` | A | premain, ByteBuddy, jar shaded | todos (montagem) | (semana 3) |
 | `leaktrace-rules/` | `rules` | B | detectores e allowlist | core | (semana 2) |
@@ -30,10 +30,10 @@ Cada módulo tem um `README.md` com responsabilidade, dono, API pública e depen
 leaktrace-core/src/
 ├── main/java/io/github/novaes7be/leaktrace/core/
 │   ├── event/    TaintEvent, Severity, CodeLocation, Origin, PropagationStep, SinkRef   [contrato]
-│   ├── sink/     Sink, SinkType, InterceptionPoint, SinkInvocation, SinkOutcome         [contrato]
+│   ├── sink/     Sink, SinkType, InterceptionPoint, SinkInvocation, SinkOutcome, SinkPolicy [contrato]
 │   ├── rule/     Rule, Match                                                           [contrato]
 │   ├── report/   Reporter                                                              [contrato]
-│   ├── taint/    TaintLookup, TaintInfo
+│   ├── taint/    TaintLookup, TaintInfo, TaintedSpan
 │   └── config/   LeakTraceConfig, RuleConfig, AllowlistEntry
 ├── testFixtures/java/.../core/testing/   fakes, publicados com classifier test-fixtures
 └── test/java/                            testes do core e dos fakes

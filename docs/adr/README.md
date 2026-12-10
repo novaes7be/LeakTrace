@@ -7,3 +7,4 @@ Formato: Status, Contexto, Decisão, Consequências, Alternativas. Um arquivo po
 | [001](ADR-001-rastreio-por-identidade.md) | Rastreio de taint por identidade com mapa de chaves fracas | Aceito |
 | [002](ADR-002-bytebuddy.md) | ByteBuddy para instrumentação | Aceito |
 | [003](ADR-003-sarif.md) | SARIF 2.1.0 como formato de relatório para CI | Aceito |
+| [004](ADR-004-busca-por-conteudo-e-politica-no-sink.md) | Busca de taint por conteúdo e política entregue ao sink | Aceito |
