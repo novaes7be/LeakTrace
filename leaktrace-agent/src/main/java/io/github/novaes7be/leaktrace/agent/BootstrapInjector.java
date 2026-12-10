@@ -21,14 +21,14 @@ final class BootstrapInjector {
     private BootstrapInjector() {
     }
 
-    /** @return {@code true} se injetou; {@code false} se a ponte já estava no bootstrap */
-    static boolean inject(Instrumentation instrumentation, ClassLoader agentLoader) throws IOException {
+    /** @return o jar extraído e anexado, ou {@code null} se a ponte já estava no bootstrap */
+    static Path inject(Instrumentation instrumentation, ClassLoader agentLoader) throws IOException {
         if (isOnBootstrap()) {
-            return false;
+            return null;
         }
         Path jar = extract(agentLoader);
         instrumentation.appendToBootstrapClassLoaderSearch(new JarFile(jar.toFile()));
-        return true;
+        return jar;
     }
 
     static boolean isOnBootstrap() {
