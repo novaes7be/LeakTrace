@@ -172,6 +172,19 @@ class SarifReportTest {
     }
 
     @Test
+    void annotationOriginWithoutLocationIsDerivedFromItsName() {
+        assertEquals(new CodeLocation("io.x.Login$Request", "password", "Login.java", -1),
+            SarifReport.originLocation(new Origin(Origin.Kind.ANNOTATION, "io.x.Login$Request#password",
+                CodeLocation.UNKNOWN)));
+        assertEquals(new CodeLocation("Top", "f", "Top.java", -1),
+            SarifReport.originLocation(new Origin(Origin.Kind.ANNOTATION, "Top#f", CodeLocation.UNKNOWN)));
+        assertEquals(TestData.CALL_SITE,
+            SarifReport.originLocation(new Origin(Origin.Kind.ANNOTATION, "a.B#c", TestData.CALL_SITE)));
+        assertNull(SarifReport.originLocation(new Origin(Origin.Kind.ANNOTATION, "semMembro", CodeLocation.UNKNOWN)));
+        assertNull(SarifReport.originLocation(new Origin(Origin.Kind.RULE, "a.B#c", CodeLocation.UNKNOWN)));
+    }
+
+    @Test
     void onlyMaskedValuesAndNoSnippet() {
         TaintEvent marked = event(SensitiveType.TOKEN, "[TOKEN]", SITE, Severity.CRITICAL);
         String sarif = SarifReport.render(NOW, 0, List.of(marked, TestData.event()));

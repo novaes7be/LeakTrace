@@ -151,6 +151,27 @@ public final class SarifReport {
         return !location.equals(CodeLocation.UNKNOWN) && !location.className().equals("?");
     }
 
+    /**
+     * Local da origem. Se o agente não souber (fonte anotada: só {@code Classe#membro}), deriva do
+     * identificador, pela convenção do Java: arquivo da classe mais externa, sem linha. É só uma
+     * dica de local: a Action só a usa se o arquivo existir no repositório.
+     */
+    static CodeLocation originLocation(Origin origin) {
+        if (known(origin.location())) {
+            return origin.location();
+        }
+        String identifier = origin.identifier();
+        int hash = identifier.indexOf('#');
+        if (origin.kind() != Origin.Kind.ANNOTATION || hash <= 0) {
+            return null;
+        }
+        String className = identifier.substring(0, hash);
+        String simple = className.substring(className.lastIndexOf('.') + 1);
+        int nested = simple.indexOf('$');
+        String outer = nested > 0 ? simple.substring(0, nested) : simple;
+        return new CodeLocation(className, identifier.substring(hash + 1), outer + ".java", -1);
+    }
+
     private static final class Rule {
 
         private final String id;
@@ -213,9 +234,10 @@ public final class SarifReport {
             location(out, site, null);
             out.append("],\n       \"codeFlows\": [{\"threadFlows\": [{\"locations\": [");
             List<String> steps = new ArrayList<>();
-            if (known(origin.location())) {
+            CodeLocation start = originLocation(origin);
+            if (start != null) {
                 StringBuilder step = new StringBuilder("{\"location\": ");
-                location(step, origin.location(), "origem: " + origin.kind() + " " + origin.identifier());
+                location(step, start, "origem: " + origin.kind() + " " + origin.identifier());
                 steps.add(step.append('}').toString());
             }
             for (PropagationStep propagation : event.propagationPath()) {
