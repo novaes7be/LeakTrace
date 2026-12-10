@@ -17,6 +17,15 @@ Sumário:
 
 ## 1. Escopo do M50
 
+> **Status do M50 (2026-12-10): concluído.** Fases F0 a F8 no `main` (PRs #4 a #12). Vazamentos #1 e #3 mascarados e reportados com o agente real, provados em `LeaksWithAgentIT` no CI (Java 17 e 21). Itens parciais e pendentes estão anotados no BACKLOG; os devs B e C seguem a seção 7.
+>
+> Lições da implementação, para quem continuar:
+> - Recursos de um jar anexado ao bootstrap não aparecem em `getResource`. O ByteBuddy precisa do bootstrap jar como localizador de fallback, senão descarta `@Sensitive` em silêncio (`Installer.locations`).
+> - O shade não reloca caminhos em `META-INF/versions`; os arquivos multi-release do ByteBuddy (adaptador da ClassFile API, Java 24+) ficam fora do jar.
+> - Advice em construtor não usa `suppress`: um tratador de exceção antes do `super()` não é verificável.
+> - Teste de instrumentação na mesma JVM nunca instrumenta classes do JDK (a ponte não está no bootstrap). `Throwable` só é testado em JVM filha (`AgentJarIT`).
+> - `-Dleaktrace.debug=true` lista as classes instrumentadas e os erros de instrumentação.
+
 **M50** é o marco de ~50% do projeto: uma fatia vertical que funciona de ponta a ponta.
 
 > Com `-javaagent:leaktrace-agent.jar`, o demo-app sobe normalmente; os vazamentos #1 (CPF no log) e #3 (senha na exceção) são detectados, o valor real é substituído pela versão mascarada antes de chegar ao log e ao corpo do erro, e cada achado aparece no terminal em tempo real e no resumo do shutdown. Um teste em `integration-tests` prova isso em Java 17 e 21.

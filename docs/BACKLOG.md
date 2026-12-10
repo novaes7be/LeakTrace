@@ -11,48 +11,48 @@ Regra para todas: dados de teste sintéticos; nada de valor real em saída; o ag
 Marco: motor, regras e reporter de terminal funcionando em testes unitários, só com os fakes do core.
 
 ### A2.1 `WeakIdentityMap` (taint-engine)
-- [ ] Chave comparada por `==` e `System.identityHashCode`; duas `String` com mesmo conteúdo são chaves distintas.
-- [ ] Entrada some depois que a chave é coletada (teste com `System.gc()` + `ReferenceQueue`, tolerante a timing).
-- [ ] Seguro para acesso concorrente (teste com N threads fazendo put/get sem perda nem exceção).
-- [ ] Sem dependências externas.
+- [x] Chave comparada por `==` e `System.identityHashCode`; duas `String` com mesmo conteúdo são chaves distintas.
+- [x] Entrada some depois que a chave é coletada (teste com `System.gc()` + `ReferenceQueue`, tolerante a timing).
+- [x] Seguro para acesso concorrente (teste com N threads fazendo put/get sem perda nem exceção).
+- [x] Sem dependências externas.
 
 ### A2.2 `TaintEngine` (taint-engine). Depende de A2.1
-- [ ] Implementa `TaintLookup`.
-- [ ] `mark(Object, TaintInfo)`, `propagate(Object from, Object to, PropagationStep)` acrescenta o passo ao caminho.
-- [ ] Não marca `null`, strings internadas (`s == s.intern()`) nem tipos primitivos em caixa.
-- [ ] `lookup` nunca lança exceção.
+- [x] Implementa `TaintLookup`.
+- [x] `mark(Object, TaintInfo)`, `propagate(Object from, Object to, PropagationStep)` acrescenta o passo ao caminho.
+- [ ] Não marca `null`, strings internadas (`s == s.intern()`) nem tipos primitivos em caixa. *(M50: `null` e caixas feito; strings internadas não, pois `intern()` altera o pool da JVM. Mitigação: segredos vêm de configuração, ver README do engine.)*
+- [x] `lookup` nunca lança exceção.
 
 ### A2.3 Publicar `leaktrace-bom` com todos os artefatos (bom)
-- [ ] BOM lista todos os módulos publicáveis; teste de build (projeto de exemplo em `src/it` ou verificação de pom) resolve versões só pelo BOM.
+- [ ] BOM lista todos os módulos publicáveis; teste de build (projeto de exemplo em `src/it` ou verificação de pom) resolve versões só pelo BOM. *(M50: lista completa feita; falta o teste de build.)*
 
 ### B2.1 Regras de documento BR (rules)
-- [ ] `br.cpf`: aceita com e sem pontuação; valida dígitos verificadores; rejeita sequências repetidas (`000.000.000-00`).
-- [ ] `br.cnpj`: idem, com dígitos verificadores.
-- [ ] `mask` mantém só os 2 últimos dígitos.
-- [ ] Teste de propriedade/tabela com ≥ 20 casos válidos e inválidos sintéticos.
+- [x] `br.cpf`: aceita com e sem pontuação; valida dígitos verificadores; rejeita sequências repetidas (`000.000.000-00`).
+- [x] `br.cnpj`: idem, com dígitos verificadores.
+- [x] `mask` mantém só os 2 últimos dígitos.
+- [x] Teste de propriedade/tabela com ≥ 20 casos válidos e inválidos sintéticos.
 
 ### B2.2 Regras de cartão, e-mail e segredo (rules)
-- [ ] `card.pan`: 13–19 dígitos, Luhn obrigatório, aceita espaços/hífens.
+- [x] `card.pan`: 13–19 dígitos, Luhn obrigatório, aceita espaços/hífens.
 - [ ] `email`, `token.jwt` (três segmentos base64url com header JSON válido), `token.bearer`, `secret.api-key` (prefixos conhecidos configuráveis).
-- [ ] Nenhum regex com backtracking catastrófico: teste com entrada de 100 KB adversarial termina em < 50 ms.
+- [x] Nenhum regex com backtracking catastrófico: teste com entrada de 100 KB adversarial termina em < 50 ms.
 
 ### B2.3 Allowlist (rules)
-- [ ] `AllowlistMatcher` casa `AllowlistEntry` por glob em `classe#metodo` e, opcionalmente, por `ruleId`.
-- [ ] Testes com `TestData`/`FakeRule`.
+- [x] `AllowlistMatcher` casa `AllowlistEntry` por glob em `classe#metodo` e, opcionalmente, por `ruleId`.
+- [x] Testes com `TestData`/`FakeRule`.
 
 ### B2.4 `ServiceLoader` das regras (rules)
-- [ ] `META-INF/services/io.github.novaes7be.leaktrace.core.rule.Rule` registra todas as regras; teste carrega via `ServiceLoader` e confere os ids.
+- [x] `META-INF/services/io.github.novaes7be.leaktrace.core.rule.Rule` registra todas as regras; teste carrega via `ServiceLoader` e confere os ids.
 
 ### C2.1 Reporter de terminal (reporter)
-- [ ] Uma linha por evento em tempo real: severidade, tipo, valor mascarado, sink e call site.
-- [ ] `close()` imprime resumo agrupado por tipo e sink; idempotente.
-- [ ] `report` não bloqueia: fila limitada + thread daemon; eventos excedentes são contados e mostrados no resumo.
-- [ ] Teste garante que nenhum caractere do `FakeRule.DEFAULT_MARKER` aparece na saída.
+- [x] Uma linha por evento em tempo real: severidade, tipo, valor mascarado, sink e call site.
+- [x] `close()` imprime resumo agrupado por tipo e sink; idempotente.
+- [x] `report` não bloqueia: fila limitada + thread daemon; eventos excedentes são contados e mostrados no resumo.
+- [x] Teste garante que nenhum caractere do `FakeRule.DEFAULT_MARKER` aparece na saída.
 
 ### C2.2 `SinkSupport` (sinks)
-- [ ] Helper que, dada uma `SinkInvocation`, consulta `TaintLookup` em cada argumento e monta `TaintEvent`s com valor mascarado.
-- [ ] Converte a ação em `SinkOutcome` (`MASK` → `Replace`, `BLOCK` → `Block`, `ALERT` → `Proceed`).
-- [ ] Erro interno → `SinkOutcome.clean()` (teste com `TaintLookup` que lança).
+- [x] Helper que, dada uma `SinkInvocation`, consulta `TaintLookup` em cada argumento e monta `TaintEvent`s com valor mascarado.
+- [x] Converte a ação em `SinkOutcome` (`MASK` → `Replace`, `BLOCK` → `Block`, `ALERT` → `Proceed`).
+- [x] Erro interno → `SinkOutcome.clean()` (teste com `TaintLookup` que lança).
 
 ---
 
@@ -61,27 +61,27 @@ Marco: motor, regras e reporter de terminal funcionando em testes unitários, s�
 Marco: o demo-app sobe com o agente sem quebrar; fontes `@Sensitive` são marcadas e propagadas.
 
 ### A3.1 Esqueleto do agente (agent)
-- [ ] `premain` e `agentmain`; argumento `config=<caminho>`.
-- [ ] Jar shaded com ByteBuddy e Jackson relocados para `io.github.novaes7be.leaktrace.shaded.*`; teste confere que nenhuma classe fora de `io/github/novaes7be/` existe no jar.
+- [ ] `premain` e `agentmain`; argumento `config=<caminho>`. *(M50: `premain`/`agentmain` e argumentos `alertOnly`, `minSeverity`; falta `config=`.)*
+- [x] Jar shaded com ByteBuddy e Jackson relocados para `io.github.novaes7be.leaktrace.shaded.*`; teste confere que nenhuma classe fora de `io/github/novaes7be/` existe no jar.
 - [ ] Carrega `LeakTraceConfig` de YAML; arquivo ausente → `defaults()`; YAML inválido → aviso e `defaults()`, sem derrubar.
-- [ ] Shutdown hook chama `Reporter#close()`.
+- [x] Shutdown hook chama `Reporter#close()`.
 
 ### A3.2 Bootstrap e propagação (agent). Depende de A2.2, A3.1
 - **Mudança (ADR-004):** fora do caminho crítico. A injeção no bootstrap passa para A3.1; a propagação em `String`/`StringBuilder` vira melhoria opcional que só preenche `propagationPath`.
-- [ ] Classes do motor injetadas no bootstrap.
+- [x] Classes do motor injetadas no bootstrap.
 - [ ] Advice em `String.concat`, `StringBuilder.append/toString`, `String.valueOf`, `String.format`, `substring`.
 - [ ] Teste: valor marcado → concatenado → `lookup` do resultado traz o `PropagationStep`.
 - [ ] Exceção dentro do advice não chega à aplicação (teste com motor que lança).
 
 ### A3.3 Marcação de fontes `@Sensitive` (agent). Depende de A3.2
-- [ ] Leitura de campo, accessor de record, getter e parâmetro anotados marca o valor com tipo e ação da anotação.
-- [ ] `@Ignore` impede a marcação.
-- [ ] Demo-app sobe com o agente e `PlantedLeaksTest` continua verde (agente ainda não age nos sinks).
+- [ ] Leitura de campo, accessor de record, getter e parâmetro anotados marca o valor com tipo e ação da anotação. *(M50: parâmetro, construtor, accessor de record e método anotado; falta leitura de campo.)*
+- [x] `@Ignore` impede a marcação.
+- [x] Demo-app sobe com o agente e `PlantedLeaksTest` continua verde (agente ainda não age nos sinks).
 
 ### B3.1 Harness de integração (integration-tests). Depende de A3.1
-- [ ] Sobe o `demo-app` em processo separado com `-javaagent` do jar recém-construído (failsafe).
-- [ ] Captura stdout/stderr e relatórios; utilitário para fazer as 3 requisições do demo.
-- [ ] Roda no CI em Java 17 e 21.
+- [x] Sobe o `demo-app` em processo separado com `-javaagent` do jar recém-construído (failsafe).
+- [x] Captura stdout/stderr e relatórios; utilitário para fazer as 3 requisições do demo.
+- [x] Roda no CI em Java 17 e 21.
 
 ### B3.2 Processor: validações básicas (processor)
 - [ ] Erro de compilação: `@Sensitive` em tipo que não é `CharSequence`, `char[]`, `byte[]` ou wrapper de dado.
@@ -89,13 +89,13 @@ Marco: o demo-app sobe com o agente sem quebrar; fontes `@Sensitive` são marcad
 - [ ] Testes com `javax.tools.JavaCompiler` em memória.
 
 ### C3.1 Sink LOG (sinks). Depende de C2.2
-- [ ] `InterceptionPoint`s para SLF4J `Logger` (todos os níveis, com e sem argumentos), Logback `Appender`, `System.out/err` `PrintStream.print*`.
-- [ ] Argumentos de formato (`{}`) e mensagem final são inspecionados.
-- [ ] Testes unitários com `FakeSinkInvocation`/`FakeTaintLookup`.
+- [ ] `InterceptionPoint`s para SLF4J `Logger` (todos os níveis, com e sem argumentos), Logback `Appender`, `System.out/err` `PrintStream.print*`. *(M50: SLF4J `Logger`; `Appender` e `PrintStream` pendentes, ver PLANO-DETALHADO.)*
+- [ ] Argumentos de formato (`{}`) e mensagem final são inspecionados. *(M50: formato e argumentos, por identidade e por conteúdo; mensagem final formatada pendente, vem com o `Appender`.)*
+- [x] Testes unitários com `FakeSinkInvocation`/`FakeTaintLookup`.
 
 ### C3.2 Sink EXCEPTION (sinks). Depende de C2.2
-- [ ] Intercepta construtores de `Throwable` com mensagem e `getMessage`.
-- [ ] `MASK` substitui a mensagem; `BLOCK` troca por mensagem genérica (não impede a exceção em si).
+- [ ] Intercepta construtores de `Throwable` com mensagem e `getMessage`. *(M50: construtores; `getMessage` pendente, para mensagens sobrescritas.)*
+- [x] `MASK` substitui a mensagem; `BLOCK` troca por mensagem genérica (não impede a exceção em si).
 
 ---
 
@@ -104,17 +104,17 @@ Marco: o demo-app sobe com o agente sem quebrar; fontes `@Sensitive` são marcad
 Marco: vazamentos #1 (CPF no log) e #3 (senha na exceção) detectados e mascarados no demo-app com o agente.
 
 ### A4.1 Ligar sinks ao agente (agent). Depende de A3.2, C3.1
-- [ ] Cada `InterceptionPoint` vira matcher ByteBuddy; `SinkInvocation` sem cópia de argumentos.
-- [ ] Aplica `SinkOutcome`: `Replace` troca argumentos, `Block` não executa o método (retorno padrão do tipo), `Proceed` segue.
-- [ ] Pipeline de eventos aplica `minimumSeverity`, allowlist, overrides de severidade e `alertOnly`.
+- [x] Cada `InterceptionPoint` vira matcher ByteBuddy; `SinkInvocation` sem cópia de argumentos.
+- [x] Aplica `SinkOutcome`: `Replace` troca argumentos, `Block` não executa o método (retorno padrão do tipo), `Proceed` segue.
+- [x] Pipeline de eventos aplica `minimumSeverity`, allowlist, overrides de severidade e `alertOnly`.
 
 ### A4.2 Contador de falhas internas (agent)
-- [ ] Toda falha capturada em advice incrementa contador por ponto; resumo mostra os contadores (via reporter).
+- [ ] Toda falha capturada em advice incrementa contador por ponto; resumo mostra os contadores (via reporter). *(M50: contador global `LeakTraceBridge.errorCount()` e `-Dleaktrace.debug=true`; falta por ponto e no resumo.)*
 
 ### B4.1 Integração: vazamentos #1 e #3 (integration-tests). Depende de B3.1, A4.1, C3.1, C3.2
-- [ ] Com agente: o CPF real não aparece no stdout; aparece a versão mascarada e um evento LOG.
-- [ ] Com agente: a senha errada não aparece no corpo do 401; evento EXCEPTION reportado.
-- [ ] Com `alert-only: true`: valores passam e eventos são reportados.
+- [x] Com agente: o CPF real não aparece no stdout; aparece a versão mascarada e um evento LOG.
+- [x] Com agente: a senha errada não aparece no corpo do 401; evento EXCEPTION reportado.
+- [x] Com `alert-only: true`: valores passam e eventos são reportados.
 
 ### B4.2 Regras como segunda linha nos sinks (rules + sinks, em par com C). Depende de B2.4, C2.2
 - [x] Decisão de contrato resolvida no ADR-004: o sink recebe as regras ativas por `SinkInvocation.policy().rules()`.
