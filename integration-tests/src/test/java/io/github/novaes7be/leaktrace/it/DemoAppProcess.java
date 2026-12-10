@@ -49,6 +49,7 @@ final class DemoAppProcess implements AutoCloseable {
             String agent = "-javaagent:" + System.getProperty("leaktrace.agent.jar");
             command.add(agentArgs.isEmpty() ? agent : agent + "=" + agentArgs);
             command.add("-Dleaktrace.report.json=" + report);
+            command.add("-Dleaktrace.report.sarif=" + sarif(report));
         }
         command.addAll(List.of("-jar", System.getProperty("leaktrace.demo.jar"), "--server.port=" + port));
         Process process = new ProcessBuilder(command).redirectOutput(out.toFile()).redirectError(err.toFile()).start();
@@ -81,6 +82,15 @@ final class DemoAppProcess implements AutoCloseable {
     /** Relatório JSON gravado pelo agente no shutdown (existe depois do {@link #close()}). */
     Path report() {
         return report;
+    }
+
+    /** Relatório SARIF gravado pelo agente no shutdown. */
+    Path sarif() {
+        return sarif(report);
+    }
+
+    private static Path sarif(Path report) {
+        return report.resolveSibling(report.getFileName().toString().replace(".json", ".sarif"));
     }
 
     String stderr() throws IOException {

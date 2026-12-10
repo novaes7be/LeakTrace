@@ -5,11 +5,13 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import io.github.novaes7be.leaktrace.core.event.TaintEvent;
+import io.github.novaes7be.leaktrace.reporter.json.Json;
 import io.github.novaes7be.leaktrace.reporter.json.JsonReport;
 import java.net.http.HttpResponse;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
+import java.util.Map;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
@@ -51,6 +53,7 @@ class LeaksWithAgentIT {
     }
 
     @Test
+    @SuppressWarnings("unchecked")
     void maskModeRemovesAllLeaksAndReportsEvents() throws Exception {
         String body;
         String profile;
@@ -99,6 +102,16 @@ class LeaksWithAgentIT {
         assertEquals(List.of("exception.message/[PASSWORD]", "http.header/[TOKEN]", "http.jackson/[TOKEN]",
                 "http.servlet/[TOKEN]", "log.slf4j/" + MASKED_CPF),
             events.stream().map(e -> e.sink().sinkId() + "/" + e.maskedValue()).sorted().toList());
+
+        String sarif = Files.readString(demo.sarif());
+        assertFalse(sarif.contains(CPF) || sarif.contains(WRONG_PASSWORD) || sarif.contains(TOKEN),
+            "valor real no SARIF");
+        Map<String, Object> run = (Map<String, Object>) ((List<Object>) ((Map<String, Object>) Json.parse(sarif))
+            .get("runs")).get(0);
+        List<Map<String, Object>> results = (List<Map<String, Object>>) run.get("results");
+        assertEquals(List.of("CPF", "PASSWORD", "TOKEN", "TOKEN", "TOKEN"),
+            results.stream().map(r -> (String) r.get("ruleId")).sorted().toList());
+        assertTrue(sarif.contains("\"uri\": \"io/github/novaes7be/leaktrace/demo/CustomerController.java\""), sarif);
         assertFalse(stderr.contains(CPF) || stderr.contains(WRONG_PASSWORD) || stderr.contains(TOKEN),
             "valor real na saída do agente");
     }
