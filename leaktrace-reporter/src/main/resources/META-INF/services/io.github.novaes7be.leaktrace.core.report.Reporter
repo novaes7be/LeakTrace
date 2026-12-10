@@ -1,1 +1,2 @@
 io.github.novaes7be.leaktrace.reporter.TerminalReporter
+io.github.novaes7be.leaktrace.reporter.json.JsonReporter
