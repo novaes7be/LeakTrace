@@ -48,7 +48,7 @@ public final class TaintEngine implements TaintLookup {
                 return false;
             }
             TaintInfo previous = tainted.put(value, info);
-            if (value instanceof CharSequence text) {
+            if (value instanceof CharSequence text && !info.equals(previous)) {
                 if (previous == null) {
                     content.add(text, info);
                 } else {
