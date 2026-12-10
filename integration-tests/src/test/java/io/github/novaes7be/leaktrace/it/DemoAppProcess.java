@@ -39,6 +39,11 @@ final class DemoAppProcess implements AutoCloseable {
 
     /** @param agentArgs {@code null} sem agente; {@code ""} com agente e argumentos padrão */
     static DemoAppProcess start(Path workDir, String agentArgs) throws Exception {
+        return start(workDir, agentArgs, new String[0]);
+    }
+
+    /** @param appArgs argumentos do Spring Boot, ex.: {@code --leaktrace.alert-only=true} */
+    static DemoAppProcess start(Path workDir, String agentArgs, String... appArgs) throws Exception {
         int port = freePort();
         Path out = Files.createTempFile(workDir, "demo-out-", ".log");
         Path err = Files.createTempFile(workDir, "demo-err-", ".log");
@@ -52,6 +57,7 @@ final class DemoAppProcess implements AutoCloseable {
             command.add("-Dleaktrace.report.sarif=" + sarif(report));
         }
         command.addAll(List.of("-jar", System.getProperty("leaktrace.demo.jar"), "--server.port=" + port));
+        command.addAll(List.of(appArgs));
         Process process = new ProcessBuilder(command).redirectOutput(out.toFile()).redirectError(err.toFile()).start();
         DemoAppProcess demo = new DemoAppProcess(process, out, err, report, port);
         demo.awaitStarted();
