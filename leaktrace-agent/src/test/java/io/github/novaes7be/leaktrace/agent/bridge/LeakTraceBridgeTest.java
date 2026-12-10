@@ -72,7 +72,7 @@ class LeakTraceBridgeTest {
     @Test
     void stateExposesInstalledComponents() {
         install();
-        LeakTraceBridge.error();
+        LeakTraceBridge.recordError();
         assertEquals(engine, LeakTraceBridge.state().engine);
         assertTrue(LeakTraceBridge.state().sinks.isEmpty());
     }
