@@ -126,8 +126,8 @@ Marco: vazamentos #1 (CPF no log) e #3 (senha na exceção) detectados e mascara
 - [x] Headers de resposta inspecionados. *(`http.header`: `setHeader`/`addHeader` com valor `String`; `setIntHeader`/`setDateHeader` não carregam texto.)*
 
 ### C4.2 Reporter JSON (reporter)
-- [ ] Grava `leaktrace-report.json` no shutdown (caminho configurável) com todos os eventos.
-- [ ] Teste de round-trip: JSON lido de volta reconstrói os mesmos `TaintEvent`.
+- [x] Grava `leaktrace-report.json` no shutdown (caminho configurável) com todos os eventos. *(Caminho por `-Dleaktrace.report.json`; quando houver YAML (A3.1), pode virar campo de config, o que muda `LeakTraceConfig`: decidir com os 3 devs.)*
+- [x] Teste de round-trip: JSON lido de volta reconstrói os mesmos `TaintEvent`.
 
 ---
 
