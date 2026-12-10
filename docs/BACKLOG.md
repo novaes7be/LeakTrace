@@ -160,9 +160,9 @@ Marco: os três vazamentos detectados; SARIF válido; starter funcionando; overh
 - [x] Nenhum `snippet`; mensagem só com valor mascarado.
 
 ### C5.2 Spring Boot starter (spring-boot-starter)
-- [ ] Propriedades `leaktrace.*` mapeadas para `LeakTraceConfig` (mesmos nomes do YAML), com metadata para autocompletar.
-- [ ] Teste com `ApplicationContextRunner`.
-- [ ] README explica como anexar o agente em apps Spring Boot.
+- [x] Propriedades `leaktrace.*` mapeadas para `LeakTraceConfig` (mesmos nomes do YAML), com metadata para autocompletar.
+- [x] Teste com `ApplicationContextRunner`.
+- [x] README explica como anexar o agente em apps Spring Boot.
 
 ---
 

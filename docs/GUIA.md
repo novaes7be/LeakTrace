@@ -36,7 +36,7 @@ Também em core: TaintLookup (identidade + busca por conteúdo), SinkPolicy (pol
 
 ## Convenções
 - Java 17 (`--release 17`), Maven, JUnit 5 + Mockito. Todo código novo com teste.
-- demo-app usa Spring Boot 4.1.2 e JUnit 6 (exigido pelo Boot 4); só ele.
+- demo-app e spring-boot-starter usam Spring Boot 4.1.2 e JUnit 6 (exigido pelo Boot 4); só eles.
 - Commits convencionais; um PR por tarefa; 1 aprovação; CI verde (Java 17 e 21).
 - Revisão cruzada: A revisa B, B revisa C, C revisa A.
 - Pacote base: io.github.novaes7be.leaktrace.<modulo>. Exceções (hífen não é válido): taint-engine → `engine`, spring-boot-starter → `spring`, integration-tests → `it`, demo-app → `demo`.

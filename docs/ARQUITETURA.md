@@ -75,7 +75,7 @@ Detalhes e alternativas em [ADR-001](adr/ADR-001-rastreio-por-identidade.md).
 ## Empacotamento
 
 - `leaktrace-agent` gera um jar shaded com motor, regras, sinks e reporters. Dependências de terceiros (ByteBuddy, Jackson) relocadas para `io.github.novaes7be.leaktrace.shaded.*`.
-- `leaktrace-spring-boot-starter` traduz propriedades `leaktrace.*` para `LeakTraceConfig` e documenta como anexar o agente; não reimplementa instrumentação.
+- `leaktrace-spring-boot-starter` traduz propriedades `leaktrace.*` para `LeakTraceConfig` e as entrega ao agente em runtime (ADR-005); não reimplementa instrumentação.
 - `leaktrace-processor` roda no build do usuário (annotation processing) e valida o uso de `@Sensitive`/`@Ignore`; não participa do runtime.
 - `leaktrace-bom` alinha versões para consumidores; não tem parent, para não exportar o `dependencyManagement` de terceiros.
 
@@ -119,4 +119,4 @@ Dados de teste são sempre sintéticos (`DemoData`, `TestData`).
 
 `./mvnw clean verify` executa: enforcer (versões de Java/Maven/plugins, convergência, fronteiras de módulo) → Checkstyle (inclui `src/testFixtures`) → compilação `--release 17` → testes → JaCoCo (80% linhas, 70% branches por módulo). CI em GitHub Actions com Java 17 e 21; proteção do `main` em [BRANCH_PROTECTION.md](BRANCH_PROTECTION.md).
 
-O `demo-app` usa o BOM do Spring Boot 4.1.2 e JUnit 6 (exigido pelo Boot 4); os demais módulos usam JUnit 5.
+O `demo-app` e o `spring-boot-starter` usam o BOM do Spring Boot 4.1.2 e JUnit 6 (exigido pelo Boot 4); os demais módulos usam JUnit 5.
