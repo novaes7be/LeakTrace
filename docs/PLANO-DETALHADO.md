@@ -45,6 +45,8 @@ As tarefas de B e C feitas no M50 são as do caminho crítico (sem elas não há
 
 Pela regra do projeto, mudança em contrato do core exige aprovação dos três devs. D1 e D2 mudam contrato; D3 e D4 são de processo.
 
+**Status (2026-12-10):** D1, D2, D3 e D4 aprovados pelo tech lead, todos na opção recomendada. A aprovação de D1 e D2 pelos três devs acontece na revisão do PR da fase F0 (ADR-004).
+
 ### D1. Busca de valores marcados por conteúdo (muda `TaintLookup`)
 
 **Problema verificado.** `"senha=" + password` compila para `invokedynamic makeConcatWithConstants` (conferido com `javap` em `LoginController`). Essa concatenação não passa por `String.concat` nem por `StringBuilder`, então a propagação da semana 3 (A3.2) não veria o vazamento #3. O mesmo vale para qualquer `+` em código compilado com Java 9+.
