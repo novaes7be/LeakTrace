@@ -67,6 +67,7 @@ Marco: o demo-app sobe com o agente sem quebrar; fontes `@Sensitive` são marcad
 - [ ] Shutdown hook chama `Reporter#close()`.
 
 ### A3.2 Bootstrap e propagação (agent). Depende de A2.2, A3.1
+- **Mudança (ADR-004):** fora do caminho crítico. A injeção no bootstrap passa para A3.1; a propagação em `String`/`StringBuilder` vira melhoria opcional que só preenche `propagationPath`.
 - [ ] Classes do motor injetadas no bootstrap.
 - [ ] Advice em `String.concat`, `StringBuilder.append/toString`, `String.valueOf`, `String.format`, `substring`.
 - [ ] Teste: valor marcado → concatenado → `lookup` do resultado traz o `PropagationStep`.
@@ -116,7 +117,7 @@ Marco: vazamentos #1 (CPF no log) e #3 (senha na exceção) detectados e mascara
 - [ ] Com `alert-only: true`: valores passam e eventos são reportados.
 
 ### B4.2 Regras como segunda linha nos sinks (rules + sinks, em par com C). Depende de B2.4, C2.2
-- [ ] **Decisão de contrato pendente (aprovação dos 3 devs + ADR):** hoje nem `Sink` nem `SinkInvocation` dão acesso às `Rule`s ativas. Opções: `SinkInvocation#rules()`, ou um `SinkContext` entregue na inicialização do sink. Decidir até o fim da semana 3, antes de C3.1 fechar.
+- [x] Decisão de contrato resolvida no ADR-004: o sink recebe as regras ativas por `SinkInvocation.policy().rules()`.
 - [ ] Sinks varrem o payload textual com as `Rule`s ativas; achado gera evento com `Origin.Kind.RULE`.
 - [ ] Teste: CPF construído via `char[]` (sem taint) ainda é detectado no log.
 

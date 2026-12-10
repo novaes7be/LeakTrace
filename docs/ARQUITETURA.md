@@ -37,7 +37,8 @@ Mudança exige aprovação dos três devs.
 | `Sink` | `core.sink` | Declara `InterceptionPoint`s e, por chamada, devolve `SinkOutcome` (`Proceed`, `Replace`, `Block`). |
 | `Rule` | `core.rule` | Encontra ocorrências (`Match`: só posições) e mascara. Sem estado. |
 | `Reporter` | `core.report` | Recebe eventos sem bloquear; `close()` no shutdown emite resumo/arquivo. |
-| `TaintLookup` | `core.taint` | Visão somente-leitura do motor, entregue aos sinks. |
+| `TaintLookup` | `core.taint` | Visão somente-leitura do motor, entregue aos sinks: `lookup` por identidade e `findIn` por conteúdo (ADR-004). |
+| `SinkPolicy` | `core.sink` | Ação, severidade e regras efetivas por chamada, implementada pelo agente (ADR-004). |
 | `LeakTraceConfig` | `core.config` | Configuração imutável (regras, allowlist, só-alertar, severidade mínima). |
 
 Correspondência entre ação e desfecho: `MASK` → `Replace`, `BLOCK` → `Block`, `ALERT` → `Proceed` com eventos. Com `alertOnly=true`, toda ação vira `ALERT`.
@@ -49,7 +50,7 @@ Correspondência entre ação e desfecho: `MASK` → `Replace`, `BLOCK` → `Blo
 3. **Bootstrap**: classes que o código instrumentado do JDK chama (motor de taint, ponte para sinks) vão para o classloader de bootstrap (`appendToBootstrapClassLoaderSearch`), ver ADR-002.
 4. **Instrumentação**: o agente traduz cada `InterceptionPoint` em matcher ByteBuddy (`Advice` inline) e instrumenta:
    - **fontes**: leitura de campos, parâmetros, accessors e componentes de record com `@Sensitive` marca o valor no motor;
-   - **propagação**: `String`, `StringBuilder`, `String.format` e afins copiam o taint para o resultado e registram `PropagationStep`;
+   - **propagação** (opcional, ADR-004): `String`, `StringBuilder` e afins copiam o taint para o resultado e registram `PropagationStep`; sem ela, os sinks encontram o valor por conteúdo (`findIn`) e o `propagationPath` fica vazio;
    - **sinks**: chamadas declaradas pelos `Sink`s.
 5. **Na chamada de sink**: o advice monta uma `SinkInvocation` (sem copiar argumentos), chama `Sink#inspect`, aplica o `SinkOutcome` (segue, substitui argumentos ou não executa) e entrega os eventos ao pipeline.
 6. **Pipeline de eventos**: filtra por `minimumSeverity` e allowlist, aplica overrides de severidade e repassa a cada `Reporter`.
@@ -61,6 +62,7 @@ Detalhes e alternativas em [ADR-001](adr/ADR-001-rastreio-por-identidade.md).
 
 - Mapa de chaves fracas comparadas por identidade (`WeakIdentityMap`, implementação própria). Não usar `java.util.WeakHashMap`, que compara por `equals`.
 - Não marcar strings internadas nem constantes de compilação.
+- Busca por conteúdo (ADR-004): `findIn` encontra valores marcados dentro da mensagem final do log, da exceção ou do corpo HTTP, mesmo quando a identidade se perdeu (concatenação com `+`, `String.format`, serializadores).
 - Segunda linha de defesa: nos sinks, as `Rule`s varrem o payload textual para pegar dados que perderam o taint (ex.: reconstruídos via `char[]`). Achados por regra têm `Origin.Kind.RULE`.
 
 ## Isolamento de falhas e desempenho
@@ -100,7 +102,7 @@ leaktrace:
       reason: logger de auditoria já mascara
 ```
 
-Precedência da ação: `alert-only` > `rules[].action` > `@Sensitive.action` > `MASK`. Ids de regra duplicados e listas nulas são rejeitados na construção do modelo.
+Precedência da ação: `alert-only` > `rules[].action` (achados daquela regra) > `@Sensitive.action` (padrão `MASK`). Resolvida por `SinkPolicy` (ADR-004). Ids de regra duplicados e listas nulas são rejeitados na construção do modelo.
 
 ## Estratégia de testes
 
