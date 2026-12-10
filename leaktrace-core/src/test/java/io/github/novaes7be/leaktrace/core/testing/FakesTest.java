@@ -6,6 +6,9 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import io.github.novaes7be.leaktrace.annotations.Action;
 import io.github.novaes7be.leaktrace.annotations.SensitiveType;
+import io.github.novaes7be.leaktrace.core.event.CodeLocation;
+import io.github.novaes7be.leaktrace.core.event.Origin;
+import io.github.novaes7be.leaktrace.core.event.Severity;
 import io.github.novaes7be.leaktrace.core.rule.Match;
 import io.github.novaes7be.leaktrace.core.sink.SinkOutcome;
 import io.github.novaes7be.leaktrace.core.taint.TaintInfo;
@@ -70,6 +73,19 @@ class FakesTest {
 
         assertEquals(block, sink.inspect(FakeSinkInvocation.of(new FakeTaintLookup(), "msg")));
         assertEquals(List.of(TestData.CALL_SITE), sink.inspectedCallSites());
+    }
+
+    @Test
+    void fakeSinkPolicyAppliesAlertOnlyAndRuleSeverity() {
+        FakeRule rule = new FakeRule();
+        FakeSinkPolicy policy = FakeSinkPolicy.defaults().withRules(rule);
+        Origin byRule = new Origin(Origin.Kind.RULE, rule.id(), CodeLocation.UNKNOWN);
+
+        assertEquals(Action.BLOCK, policy.action(TestData.ORIGIN, Action.BLOCK));
+        assertEquals(Action.ALERT, policy.withAlertOnly().action(TestData.ORIGIN, Action.BLOCK));
+        assertEquals(rule.defaultSeverity(), policy.severity(byRule, SensitiveType.TOKEN));
+        assertEquals(Severity.HIGH, policy.severity(TestData.ORIGIN, SensitiveType.CPF));
+        assertEquals(policy, FakeSinkInvocation.of(new FakeTaintLookup(), policy, "x").policy());
     }
 
     @Test
