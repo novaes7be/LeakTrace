@@ -1,0 +1,121 @@
+package io.github.novaes7be.leaktrace.agent.bridge;
+
+import io.github.novaes7be.leaktrace.annotations.Action;
+import io.github.novaes7be.leaktrace.annotations.SensitiveType;
+import io.github.novaes7be.leaktrace.core.event.CodeLocation;
+import io.github.novaes7be.leaktrace.core.event.Origin;
+import io.github.novaes7be.leaktrace.core.event.TaintEvent;
+import io.github.novaes7be.leaktrace.core.sink.Sink;
+import io.github.novaes7be.leaktrace.core.sink.SinkPolicy;
+import io.github.novaes7be.leaktrace.core.taint.TaintInfo;
+import io.github.novaes7be.leaktrace.engine.TaintEngine;
+import java.util.List;
+import java.util.Objects;
+import java.util.concurrent.atomic.AtomicLong;
+import java.util.function.Consumer;
+
+/**
+ * Pontos de entrada estáticos chamados pelo código que o agente insere nas classes da aplicação
+ * e do JDK.
+ *
+ * <p>Regras: nenhum método lança exceção (erros viram contador); antes do {@link #install} tudo é
+ * no-op; uma trava por thread impede que o agente reaja ao próprio log ou exceção.
+ */
+public final class LeakTraceBridge {
+
+    private static final AtomicLong ERRORS = new AtomicLong();
+    private static final ThreadLocal<int[]> DEPTH = new ThreadLocal<>();
+    private static volatile State state;
+
+    private LeakTraceBridge() {
+    }
+
+    /** Liga a ponte. Chamado uma vez pelo premain. */
+    public static void install(TaintEngine engine, List<Sink> sinks, SinkPolicy policy,
+                               Consumer<List<TaintEvent>> events) {
+        state = new State(Objects.requireNonNull(engine), List.copyOf(sinks), Objects.requireNonNull(policy),
+            Objects.requireNonNull(events));
+    }
+
+    /** Desliga a ponte. Uso interno e em testes. */
+    public static void uninstall() {
+        state = null;
+    }
+
+    public static boolean isActive() {
+        return state != null;
+    }
+
+    /** Erros internos engolidos desde o início da JVM. */
+    public static long errorCount() {
+        return ERRORS.get();
+    }
+
+    /**
+     * Marca um valor vindo de fonte anotada.
+     *
+     * @param type   nome de {@link SensitiveType}
+     * @param action nome de {@link Action}
+     * @param origin identificador da fonte, ex.: {@code demo.Customer#cpf}
+     */
+    public static void mark(Object value, String type, String action, String origin) {
+        State current = state;
+        if (current == null || value == null || !enter()) {
+            return;
+        }
+        try {
+            current.engine.mark(value, new TaintInfo(SensitiveType.valueOf(type), Action.valueOf(action),
+                new Origin(Origin.Kind.ANNOTATION, origin, CodeLocation.UNKNOWN), List.of()));
+        } catch (Throwable error) {
+            ERRORS.incrementAndGet();
+        } finally {
+            exit();
+        }
+    }
+
+    /** Estado instalado ou {@code null}. */
+    static State state() {
+        return state;
+    }
+
+    static void error() {
+        ERRORS.incrementAndGet();
+    }
+
+    /** Entra na seção do agente; {@code false} se a thread já está dentro dela. */
+    static boolean enter() {
+        int[] depth = DEPTH.get();
+        if (depth == null) {
+            depth = new int[1];
+            DEPTH.set(depth);
+        }
+        if (depth[0] > 0) {
+            return false;
+        }
+        depth[0]++;
+        return true;
+    }
+
+    static void exit() {
+        int[] depth = DEPTH.get();
+        if (depth != null && depth[0] > 0) {
+            depth[0]--;
+        }
+    }
+
+    /** Componentes instalados. */
+    static final class State {
+
+        final TaintEngine engine;
+        final List<Sink> sinks;
+        final SinkPolicy policy;
+        final Consumer<List<TaintEvent>> events;
+
+        State(TaintEngine engine, List<Sink> sinks, SinkPolicy policy, Consumer<List<TaintEvent>> events) {
+            this.engine = engine;
+            this.sinks = sinks;
+            this.policy = policy;
+            this.events = events;
+        }
+    }
+}

@@ -1,0 +1,84 @@
+package io.github.novaes7be.leaktrace.agent;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import io.github.novaes7be.leaktrace.agent.bridge.LeakTraceBridge;
+import java.io.IOException;
+import java.io.OutputStream;
+import java.lang.instrument.Instrumentation;
+import java.lang.reflect.Proxy;
+import java.net.URL;
+import java.net.URLClassLoader;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.jar.JarFile;
+import java.util.jar.JarOutputStream;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
+
+class AgentStartTest {
+
+    @TempDir
+    Path dir;
+
+    private final List<JarFile> appended = new ArrayList<>();
+    private final Instrumentation instrumentation = (Instrumentation) Proxy.newProxyInstance(
+        getClass().getClassLoader(), new Class<?>[] {Instrumentation.class}, (proxy, method, args) -> {
+            if (method.getName().equals("appendToBootstrapClassLoaderSearch")) {
+                appended.add((JarFile) args[0]);
+            }
+            return null;
+        });
+
+    @AfterEach
+    void tearDown() throws IOException {
+        LeakTraceBridge.uninstall();
+        for (JarFile jar : appended) {
+            jar.close();
+        }
+    }
+
+    @Test
+    void starterInstallsBridgeWithDiscoveredComponents() {
+        EventPipeline pipeline = AgentStarter.start("minSeverity=LOW", instrumentation);
+
+        assertTrue(LeakTraceBridge.isActive());
+        pipeline.close();
+    }
+
+    @Test
+    void premainWithoutBootstrapJarDisablesAgentWithoutThrowing() {
+        LeakTraceAgent.premain("", instrumentation);
+        LeakTraceAgent.agentmain("", instrumentation);
+
+        assertFalse(LeakTraceBridge.isActive());
+        assertTrue(appended.isEmpty());
+    }
+
+    @Test
+    void injectorExtractsAndAppendsTheBootstrapJar() throws IOException {
+        Path resources = Files.createDirectories(dir.resolve("res"));
+        try (OutputStream out = Files.newOutputStream(resources.resolve(BootstrapInjector.RESOURCE));
+             JarOutputStream jar = new JarOutputStream(out)) {
+            jar.flush();
+        }
+        try (URLClassLoader loader = new URLClassLoader(new URL[] {resources.toUri().toURL()}, null)) {
+            assertFalse(BootstrapInjector.isOnBootstrap());
+            assertTrue(BootstrapInjector.inject(instrumentation, loader));
+        }
+        assertEquals(1, appended.size());
+    }
+
+    @Test
+    void injectorFailsClearlyWhenResourceIsMissing() throws IOException {
+        try (URLClassLoader empty = new URLClassLoader(new URL[0], null)) {
+            assertThrows(IllegalStateException.class, () -> BootstrapInjector.extract(empty));
+        }
+    }
+}
