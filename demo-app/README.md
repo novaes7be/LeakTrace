@@ -33,3 +33,5 @@ java -javaagent:leaktrace-agent/target/leaktrace-agent-0.1.0-SNAPSHOT.jar -jar d
 Só reportar, sem alterar a saída: `-javaagent:...jar=alertOnly=true`.
 
 No shutdown, o agente grava `leaktrace-report.json` no diretório atual (`-Dleaktrace.report.json=<caminho>` muda; `off` desliga). SARIF para CI: `-Dleaktrace.report.sarif=leaktrace.sarif`.
+
+Tudo de uma vez (sobe, faz as requisições, encerra e grava o SARIF): `demo-app/scripts/run-with-agent.sh leaktrace.sarif`. É o que o workflow `leaktrace-demo.yml` usa com a Action.

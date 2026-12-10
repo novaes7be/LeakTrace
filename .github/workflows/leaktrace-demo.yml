@@ -1,0 +1,45 @@
+name: LeakTrace no demo
+
+# Exemplo de uso da Action: roda o demo-app com o agente, exercita os vazamentos plantados e
+# publica o SARIF no Code Scanning, com resumo no PR. O demo vaza de propósito, então não há fail-on.
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: leaktrace-demo-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  leaktrace:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      security-events: write
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: maven
+
+      - name: Build do agente e do demo
+        run: ./mvnw -B -ntp -pl demo-app,leaktrace-agent -am package -DskipTests
+
+      - name: Demo com o agente
+        run: demo-app/scripts/run-with-agent.sh leaktrace.sarif
+
+      - name: LeakTrace
+        uses: ./leaktrace-action
+        with:
+          sarif: leaktrace.sarif
+          # Em PR de fork o token não publica no Code Scanning.
+          upload: ${{ github.event_name == 'push' || github.event.pull_request.head.repo.full_name == github.repository }}
