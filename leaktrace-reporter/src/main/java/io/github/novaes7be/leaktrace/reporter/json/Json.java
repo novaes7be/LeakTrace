@@ -8,14 +8,14 @@ import java.util.Map;
 /**
  * JSON mínimo, sem dependências (o módulo só depende de core). Escrita: só ASCII, com escape de
  * aspas, barra, controles e não ASCII ({@code \\uXXXX}). Leitura: objetos viram {@code Map},
- * arrays {@code List}, números {@code Long} ou {@code Double}.
+ * arrays {@code List}, números {@code Long} ou {@code Double}. Uso interno dos reporters.
  */
-final class Json {
+public final class Json {
 
     private Json() {
     }
 
-    static void string(StringBuilder out, String value) {
+    public static void string(StringBuilder out, String value) {
         if (value == null) {
             out.append("null");
             return;
@@ -41,7 +41,7 @@ final class Json {
         out.append('"');
     }
 
-    static Object parse(String text) {
+    public static Object parse(String text) {
         Parser parser = new Parser(text);
         Object value = parser.value();
         parser.skipSpace();
