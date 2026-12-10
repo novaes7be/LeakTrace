@@ -1,0 +1,91 @@
+name: LeakTrace
+description: Publica o SARIF do LeakTrace no Code Scanning e comenta o resumo no PR.
+author: novaes7be
+
+inputs:
+  sarif:
+    description: SARIF gravado pelo agente (-Dleaktrace.report.sarif=<caminho>).
+    required: false
+    default: leaktrace.sarif
+  upload:
+    description: Publicar no GitHub Code Scanning (exige permissão security-events write).
+    required: false
+    default: 'true'
+  comment:
+    description: Comentar o resumo no PR, atualizando o mesmo comentário a cada execução (exige pull-requests write).
+    required: false
+    default: 'true'
+  fail-on:
+    description: Falha o job se houver resultado com esta severidade ou maior (NONE, LOW, MEDIUM, HIGH, CRITICAL).
+    required: false
+    default: NONE
+  category:
+    description: Categoria do upload no Code Scanning.
+    required: false
+    default: leaktrace
+  token:
+    description: Token para comentar no PR.
+    required: false
+    default: ${{ github.token }}
+
+outputs:
+  results:
+    description: Número de vazamentos distintos no SARIF.
+    value: ${{ steps.prepare.outputs.results }}
+  sarif:
+    description: SARIF com caminhos do repositório (o que foi publicado).
+    value: ${{ runner.temp }}/leaktrace-mapped.sarif
+
+runs:
+  using: composite
+  steps:
+    - id: prepare
+      name: Preparar SARIF e resumo
+      shell: bash
+      env:
+        SARIF: ${{ inputs.sarif }}
+        FAIL_ON: ${{ inputs.fail-on }}
+      run: >
+        python3 "$GITHUB_ACTION_PATH/leaktrace_action.py"
+        --sarif "$SARIF" --root "$GITHUB_WORKSPACE" --fail-on "$FAIL_ON"
+        --out "$RUNNER_TEMP/leaktrace-mapped.sarif" --summary "$RUNNER_TEMP/leaktrace-summary.md"
+        && cat "$RUNNER_TEMP/leaktrace-summary.md" >> "$GITHUB_STEP_SUMMARY"
+
+    - name: Publicar no Code Scanning
+      if: inputs.upload == 'true'
+      uses: github/codeql-action/upload-sarif@v4
+      with:
+        sarif_file: ${{ runner.temp }}/leaktrace-mapped.sarif
+        category: ${{ inputs.category }}
+
+    - name: Comentar no PR
+      if: inputs.comment == 'true' && github.event.pull_request
+      # PR de fork recebe token só de leitura: o comentário falha, o job não.
+      continue-on-error: true
+      uses: actions/github-script@v8
+      env:
+        SUMMARY_FILE: ${{ runner.temp }}/leaktrace-summary.md
+      with:
+        github-token: ${{ inputs.token }}
+        script: |
+          const fs = require('fs');
+          const body = fs.readFileSync(process.env.SUMMARY_FILE, 'utf8');
+          const marker = '<!-- leaktrace-summary -->';
+          const { owner, repo } = context.repo;
+          const issue_number = context.payload.pull_request.number;
+          const comments = await github.paginate(github.rest.issues.listComments, { owner, repo, issue_number });
+          const previous = comments.find(c => c.user.type === 'Bot' && c.body.startsWith(marker));
+          if (previous) {
+            await github.rest.issues.updateComment({ owner, repo, comment_id: previous.id, body });
+          } else {
+            await github.rest.issues.createComment({ owner, repo, issue_number, body });
+          }
+
+    - name: Verificar limite de severidade
+      if: steps.prepare.outputs.exceeds == 'true'
+      shell: bash
+      env:
+        FAIL_ON: ${{ inputs.fail-on }}
+      run: |
+        echo "::error::LeakTrace achou vazamento com severidade $FAIL_ON ou maior"
+        exit 1

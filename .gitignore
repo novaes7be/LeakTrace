@@ -12,6 +12,10 @@ leaktrace-report*.json
 *.sarif
 leaktrace-*.log
 
+# Python (script da Action)
+__pycache__/
+*.pyc
+
 # IntelliJ IDEA
 .idea/
 *.iws
