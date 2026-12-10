@@ -10,8 +10,8 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
 /**
- * Os três vazamentos do demo com o agente real: #1 (CPF no log), #2 (token no JSON da resposta)
- * e #3 (senha na mensagem da exceção).
+ * Os vazamentos do demo com o agente real: #1 (CPF no log), #2 (token no JSON da resposta),
+ * #3 (senha na mensagem da exceção), #4 (token em header) e #5 (token no corpo escrito pelo Servlet).
  * Valores sintéticos, iguais aos de {@code DemoData} (o IT não tem o demo no classpath).
  */
 class LeaksWithAgentIT {
@@ -27,25 +27,30 @@ class LeaksWithAgentIT {
     Path dir;
 
     @Test
-    void withoutAgentAllThreeLeaksHappen() throws Exception {
+    void withoutAgentAllLeaksHappen() throws Exception {
         String body;
         String profile;
+        HttpResponse<String> diagnostics;
         DemoAppProcess demo = DemoAppProcess.start(dir, null);
         try (demo) {
             assertEquals(201, demo.postJson("/api/customers", CUSTOMER).statusCode());
             body = demo.postJson("/api/login", LOGIN).body();
             profile = demo.get("/api/me").body();
+            diagnostics = demo.get("/api/diagnostics");
         }
         String stdout = demo.stdout();
         assertTrue(profile.contains(TOKEN), "o demo deveria vazar o token sem o agente");
+        assertEquals(TOKEN, diagnostics.headers().firstValue("X-Internal-Token").orElse(""), "header sem o agente");
+        assertTrue(diagnostics.body().contains("token=" + TOKEN), "corpo Servlet sem o agente");
         assertTrue(stdout.contains("cpf=" + CPF), "o demo deveria vazar o CPF sem o agente");
         assertTrue(body.contains("senha=" + WRONG_PASSWORD), "o demo deveria vazar a senha sem o agente");
     }
 
     @Test
-    void maskModeRemovesAllThreeLeaksAndReportsEvents() throws Exception {
+    void maskModeRemovesAllLeaksAndReportsEvents() throws Exception {
         String body;
         String profile;
+        HttpResponse<String> diagnostics;
         int status;
         DemoAppProcess demo = DemoAppProcess.start(dir, "");
         try (demo) {
@@ -56,6 +61,7 @@ class LeaksWithAgentIT {
             HttpResponse<String> me = demo.get("/api/me");
             assertEquals(200, me.statusCode());
             profile = me.body();
+            diagnostics = demo.get("/api/diagnostics");
         }
         String stdout = demo.stdout();
         String stderr = demo.stderr();
@@ -73,7 +79,14 @@ class LeaksWithAgentIT {
         assertFalse(profile.contains(TOKEN), "token real no JSON de /api/me");
         assertTrue(profile.contains("\"internalToken\":\"[TOKEN]\""), profile);
         assertTrue(stderr.contains("CRITICAL TOKEN [TOKEN] em HTTP_RESPONSE http.jackson"), stderr);
-        assertTrue(stderr.contains("Resumo: 3 achados"), stderr);
+        assertEquals(200, diagnostics.statusCode());
+        assertEquals("[TOKEN]", diagnostics.headers().firstValue("X-Internal-Token").orElse(""));
+        assertFalse(diagnostics.body().contains(TOKEN), "token real no corpo Servlet");
+        assertTrue(diagnostics.body().contains("token=[TOKEN]"), diagnostics.body());
+        assertTrue(stderr.contains("CRITICAL TOKEN [TOKEN] em HTTP_RESPONSE http.header"), stderr);
+        assertTrue(stderr.contains("demo.DiagnosticsController#diagnostics"), stderr);
+        assertTrue(stderr.contains("CRITICAL TOKEN [TOKEN] em HTTP_RESPONSE http.servlet"), stderr);
+        assertTrue(stderr.contains("Resumo: 5 achados"), stderr);
         assertFalse(stderr.contains(CPF) || stderr.contains(WRONG_PASSWORD) || stderr.contains(TOKEN),
             "valor real na saída do agente");
     }
@@ -82,11 +95,13 @@ class LeaksWithAgentIT {
     void alertOnlyKeepsOutputButReportsEvents() throws Exception {
         String body;
         String profile;
+        HttpResponse<String> diagnostics;
         DemoAppProcess demo = DemoAppProcess.start(dir, "alertOnly=true");
         try (demo) {
             demo.postJson("/api/customers", CUSTOMER);
             body = demo.postJson("/api/login", LOGIN).body();
             profile = demo.get("/api/me").body();
+            diagnostics = demo.get("/api/diagnostics");
         }
         String stdout = demo.stdout();
         String stderr = demo.stderr();
@@ -94,11 +109,15 @@ class LeaksWithAgentIT {
         assertTrue(stdout.contains("cpf=" + CPF), "alert-only não deve alterar o log");
         assertTrue(body.contains("senha=" + WRONG_PASSWORD), "alert-only não deve alterar o 401: " + body.length());
         assertTrue(profile.contains(TOKEN), "alert-only não deve alterar /api/me");
-        // Sem máscara, a senha também chega ao JSON do 401 e pode gerar um 4º evento (HTTP_RESPONSE),
-        // detectado por conteúdo enquanto a string original não foi coletada. Não se exige o total.
+        assertEquals(TOKEN, diagnostics.headers().firstValue("X-Internal-Token").orElse(""), "alert-only no header");
+        assertTrue(diagnostics.body().contains("token=" + TOKEN), "alert-only no corpo Servlet");
+        // Sem máscara, o mesmo valor segue adiante e pode gerar eventos extras (a senha no JSON do 401,
+        // o JSON do Jackson nos bytes do Servlet), conforme o GC. Não se exige o total.
         assertTrue(stderr.contains("HIGH CPF " + MASKED_CPF + " em LOG log.slf4j"), stderr);
         assertTrue(stderr.contains("CRITICAL PASSWORD [PASSWORD] em EXCEPTION exception.message"), stderr);
         assertTrue(stderr.contains("CRITICAL TOKEN [TOKEN] em HTTP_RESPONSE http.jackson"), stderr);
+        assertTrue(stderr.contains("CRITICAL TOKEN [TOKEN] em HTTP_RESPONSE http.header"), stderr);
+        assertTrue(stderr.contains("CRITICAL TOKEN [TOKEN] em HTTP_RESPONSE http.servlet"), stderr);
         assertTrue(stderr.contains("Resumo: "), stderr);
         assertFalse(stderr.contains(CPF) || stderr.contains(WRONG_PASSWORD) || stderr.contains(TOKEN),
             "valor real na saída do agente");

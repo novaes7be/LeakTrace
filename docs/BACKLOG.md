@@ -122,8 +122,8 @@ Marco: vazamentos #1 (CPF no log) e #3 (senha na exceção) detectados e mascara
 - [ ] Teste: CPF construído via `char[]` (sem taint) ainda é detectado no log.
 
 ### C4.1 Sink HTTP_RESPONSE (sinks). Depende de C2.2
-- [ ] Intercepta escrita no corpo (Servlet `ServletOutputStream`/`PrintWriter`) e serialização Spring (`HttpMessageConverter#write`). *(Parcial: `JsonGenerator#writeString` no Jackson 2 e 3 (`http.jackson`), que cobre o JSON do Spring; Servlet e outros conversores pendentes.)*
-- [ ] Headers de resposta inspecionados.
+- [ ] Intercepta escrita no corpo (Servlet `ServletOutputStream`/`PrintWriter`) e serialização Spring (`HttpMessageConverter#write`). *(Parcial: Jackson 2 e 3 (`http.jackson`) e Servlet (`http.servlet`: `ServletOutputStream` e o writer do Tomcat). Pendentes: writers de Jetty/Undertow; call site da escrita pelo writer aponta para o wrapper do Spring, não para o controller.)*
+- [x] Headers de resposta inspecionados. *(`http.header`: `setHeader`/`addHeader` com valor `String`; `setIntHeader`/`setDateHeader` não carregam texto.)*
 
 ### C4.2 Reporter JSON (reporter)
 - [ ] Grava `leaktrace-report.json` no shutdown (caminho configurável) com todos os eventos.

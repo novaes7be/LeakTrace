@@ -45,6 +45,16 @@ class PlantedLeaksTest {
     }
 
     @Test
+    void leaks4And5TokenReachesHeaderAndServletBody() throws Exception {
+        HttpResponse<String> response = http.send(
+            HttpRequest.newBuilder(uri("/api/diagnostics")).GET().build(), HttpResponse.BodyHandlers.ofString());
+
+        assertThat(response.statusCode()).isEqualTo(200);
+        assertThat(response.headers().firstValue("X-Internal-Token")).contains(DemoData.INTERNAL_TOKEN);
+        assertThat(response.body()).contains("token=" + DemoData.INTERNAL_TOKEN);
+    }
+
+    @Test
     void leak3PasswordReachesExceptionMessage() throws Exception {
         String wrongPassword = "senha-errada-0000";
         HttpResponse<String> response = post("/api/login",
