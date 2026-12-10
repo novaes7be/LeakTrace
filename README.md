@@ -14,7 +14,7 @@ mvn clean verify
 
 ## Modulos
 
-Ver [CLAUDE.md](CLAUDE.md) para o mapa de modulos, donos e regras de dependencia.
+Ver [docs/GUIA.md](docs/GUIA.md) para o mapa de modulos, donos e regras de dependencia.
 
 ## Licenca
 

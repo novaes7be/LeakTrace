@@ -192,4 +192,4 @@ Marco: 0.1.0 publicado no Maven Central; Action usável em outro repositório.
 ### C6.2 Documentação de uso (docs, README)
 - [ ] README raiz com quickstart (agente em app qualquer e via starter), configuração, saídas e limitações.
 - [ ] `demo-app/README.md` com o passo a passo antes/depois do agente.
-- [ ] PLANO, ARQUITETURA, MAPA e CLAUDE.md revisados e consistentes com o código.
+- [ ] PLANO, ARQUITETURA, MAPA e docs/GUIA.md revisados e consistentes com o código.

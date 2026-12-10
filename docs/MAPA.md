@@ -60,7 +60,7 @@ Usar os fakes em outro módulo:
 | `.github/workflows/ci.yml` | build e testes em PR, Java 17 e 21 |
 | `.github/CODEOWNERS` | donos por módulo |
 | `.github/pull_request_template.md`, `.github/ISSUE_TEMPLATE/` | templates |
-| `CLAUDE.md` | instruções para o Claude Code |
+| `docs/GUIA.md` | mapa de módulos, donos, contratos e regras |
 | `CONTRIBUTING.md`, `SECURITY.md`, `LICENSE` | contribuição, segurança, Apache-2.0 |
 
 ## Documentos

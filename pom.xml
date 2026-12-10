@@ -368,7 +368,7 @@
                         <configuration>
                             <rules>
                                 <bannedDependencies>
-                                    <message>Regra de dependencia violada: modulos so podem depender de leaktrace-core e leaktrace-annotations, e ByteBuddy e exclusivo do leaktrace-agent (ver CLAUDE.md).</message>
+                                    <message>Regra de dependencia violada: modulos so podem depender de leaktrace-core e leaktrace-annotations, e ByteBuddy e exclusivo do leaktrace-agent (ver docs/GUIA.md).</message>
                                     <excludes>
                                         <exclude>io.github.novaes7be</exclude>
                                         <exclude>net.bytebuddy:*:*:*:compile</exclude>
