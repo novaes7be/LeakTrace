@@ -70,5 +70,6 @@ Usar os fakes em outro módulo:
 | [PLANO.md](PLANO.md) | objetivo, cronograma de 6 semanas, definição de pronto, riscos |
 | [ARQUITETURA.md](ARQUITETURA.md) | camadas, contratos, ciclo de vida, empacotamento, testes |
 | [BACKLOG.md](BACKLOG.md) | tarefas por dev, semanas 2 a 6, com critérios de aceite |
+| [PLANO-DETALHADO.md](PLANO-DETALHADO.md) | escopo do M50 (~50%), decisões pendentes, mapa de classes e classloaders, fases, plano dos devs B e C |
 | [BRANCH_PROTECTION.md](BRANCH_PROTECTION.md) | regras do `main` e comando para aplicar |
 | [adr/](adr/README.md) | decisões de arquitetura |
