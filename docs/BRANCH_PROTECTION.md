@@ -17,7 +17,7 @@ Configuração esperada no GitHub (Settings > Branches > Branch protection rules
 | Bloquear force push e exclusão | sim |
 | Aplicar também a administradores | sim |
 
-Revisão cruzada (CLAUDE.md): A revisa B, B revisa C, C revisa A. O CODEOWNERS garante o dono do módulo; a revisão cruzada é combinada no PR.
+Revisão cruzada (docs/GUIA.md): A revisa B, B revisa C, C revisa A. O CODEOWNERS garante o dono do módulo; a revisão cruzada é combinada no PR.
 
 ## Aplicar via CLI
 

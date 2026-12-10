@@ -8,7 +8,7 @@
 
 ## Fluxo
 
-1. Pegue uma tarefa em `docs/BACKLOG.md`; identifique o módulo e o dono (`CLAUDE.md`, `.github/CODEOWNERS`).
+1. Pegue uma tarefa em `docs/BACKLOG.md`; identifique o módulo e o dono (`docs/GUIA.md`, `.github/CODEOWNERS`).
 2. Crie um branch a partir de `main`: `<tipo>/<modulo>-<resumo>`, ex.: `feat/rules-cpf-detector`.
 3. Um PR por tarefa. Commits convencionais: `feat:`, `fix:`, `chore:`, `docs:`, `ci:`, `test:`, `refactor:`; escopo opcional com o módulo (`feat(rules): ...`).
 4. Abra o PR com o template preenchido. Merge exige 1 aprovação, revisão do dono e CI verde (ver `docs/BRANCH_PROTECTION.md`).

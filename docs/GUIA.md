@@ -50,12 +50,3 @@ Também em core: TaintLookup (identidade + busca por conteúdo), SinkPolicy (pol
 - Demo com agente: ver demo-app/README.md
 - Depurar instrumentação: `-Dleaktrace.debug=true` (classes instrumentadas e erros)
 
-## Regras para o Claude Code
-- Antes de editar, identifique o módulo e seu dono; mexa só no módulo da tarefa.
-- Use os fakes de leaktrace-core (src/testFixtures, classifier `test-fixtures`) para testar sem depender de outros módulos.
-- Mudança em contrato: pare e pergunte.
-- Nunca imprimir, logar ou persistir o valor real de dado sensível; sempre mascarado. Dados de teste só sintéticos (DemoData, TestData).
-- Agente deve ter overhead baixo e nunca derrubar a aplicação (capturar e isolar exceções).
-- Siga docs/ARQUITETURA.md e docs/BACKLOG.md como fonte de verdade; avise se algo conflitar.
-- Decisão de arquitetura nova: registrar em docs/adr/.
-- Respostas curtas; explique só se eu pedir.

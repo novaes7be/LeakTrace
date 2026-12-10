@@ -1,4 +1,4 @@
-# Donos por módulo (CLAUDE.md). A última regra que casa vence.
+# Donos por módulo (docs/GUIA.md). A última regra que casa vence.
 #
 # PENDENTE: substituir @DEV_A, @DEV_B e @DEV_C pelos usuários do GitHub de cada dev.
 # Até lá o GitHub ignora essas linhas (usuário inválido) e vale o fallback abaixo.
@@ -27,7 +27,7 @@
 /docs/adr/ADR-001*                  @DEV_A
 /docs/adr/ADR-002*                  @DEV_A
 
-# Contratos do core: os três aprovam (CLAUDE.md).
+# Contratos do core: os três aprovam (docs/GUIA.md).
 /leaktrace-core/src/main/java/io/github/novaes7be/leaktrace/core/event/   @DEV_A @DEV_B @DEV_C
 /leaktrace-core/src/main/java/io/github/novaes7be/leaktrace/core/sink/    @DEV_A @DEV_B @DEV_C
 /leaktrace-core/src/main/java/io/github/novaes7be/leaktrace/core/rule/    @DEV_A @DEV_B @DEV_C
