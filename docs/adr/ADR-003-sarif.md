@@ -29,6 +29,13 @@ Regras:
 - `partialFingerprints` não inclui o valor (nem mascarado), para que o mesmo vazamento com dados diferentes deduplique.
 - A `leaktrace-action` publica o SARIF via `github/codeql-action/upload-sarif` e comenta o resumo no PR.
 
+## Notas de implementação (2026-12-10)
+
+- Um `result` por fingerprint, com `properties.occurrences`; detalhes da 1ª ocorrência. Sem isso, um vazamento repetido em runtime vira milhares de resultados.
+- O call site entra no fingerprint como `classe#método`, sem a linha, para o alerta sobreviver a deslocamentos no código.
+- Regras levam `properties.security-severity` (escala do GitHub) e `tags` `security`/`privacy`.
+- O arquivo é desligado por padrão (`-Dleaktrace.report.sarif=<caminho>` liga): é saída de CI, ligada pela Action.
+
 ## Consequências
 
 - Positivas: integração direta com GitHub Code Scanning, VS Code SARIF Viewer e outras ferramentas; `codeFlows` representa naturalmente o caminho de propagação.
