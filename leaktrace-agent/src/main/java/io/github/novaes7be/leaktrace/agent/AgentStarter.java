@@ -21,6 +21,7 @@ final class AgentStarter {
         EventPipeline pipeline = new EventPipeline(config, components.reporters());
         LeakTraceBridge.install(new TaintEngine(), components.sinks(),
             new ConfigPolicy(config, components.rules()), pipeline);
+        Installer.installSources(instrumentation);
         Runtime.getRuntime().addShutdownHook(new Thread(pipeline::close, "leaktrace-shutdown"));
         return pipeline;
     }

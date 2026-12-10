@@ -78,7 +78,8 @@ public final class LeakTraceBridge {
         return state;
     }
 
-    static void error() {
+    /** Registra um erro interno (advices, listener do ByteBuddy). */
+    public static void recordError() {
         ERRORS.incrementAndGet();
     }
 
