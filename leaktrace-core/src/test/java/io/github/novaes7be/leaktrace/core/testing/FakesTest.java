@@ -8,6 +8,8 @@ import io.github.novaes7be.leaktrace.annotations.Action;
 import io.github.novaes7be.leaktrace.annotations.SensitiveType;
 import io.github.novaes7be.leaktrace.core.rule.Match;
 import io.github.novaes7be.leaktrace.core.sink.SinkOutcome;
+import io.github.novaes7be.leaktrace.core.taint.TaintInfo;
+import io.github.novaes7be.leaktrace.core.taint.TaintedSpan;
 import java.util.List;
 import org.junit.jupiter.api.Test;
 
@@ -30,6 +32,35 @@ class FakesTest {
         assertTrue(lookup.lookup(tainted).isPresent());
         assertFalse(lookup.lookup(new String("valor")).isPresent());
         assertFalse(lookup.lookup(null).isPresent());
+    }
+
+    @Test
+    void fakeTaintLookupFindsTaintedValuesInsideText() {
+        FakeTaintLookup lookup = new FakeTaintLookup();
+        TaintInfo info = TestData.taintInfo(SensitiveType.PASSWORD, Action.MASK);
+        String secret = lookup.taint(new String("senha-teste-0000"), info);
+        lookup.taint(new String("abc"), info);
+        String message = "falha: senha=" + secret + " de novo " + secret;
+
+        List<TaintedSpan> spans = lookup.findIn(message);
+
+        assertEquals(2, spans.size());
+        assertEquals(13, spans.get(0).start());
+        assertEquals(13 + secret.length(), spans.get(0).end());
+        assertTrue(lookup.findIn("sem nada aqui abc").isEmpty());
+        assertTrue(lookup.findIn(null).isEmpty());
+    }
+
+    @Test
+    void fakeTaintLookupPrefersEarlierThenLongerSpan() {
+        FakeTaintLookup lookup = new FakeTaintLookup();
+        TaintInfo info = TestData.taintInfo(SensitiveType.TOKEN, Action.MASK);
+        lookup.taint(new String("token-0000"), info);
+        lookup.taint(new String("token-0000-extra"), info);
+
+        List<TaintedSpan> spans = lookup.findIn("x token-0000-extra");
+
+        assertEquals(List.of(new TaintedSpan(2, 18, info)), spans);
     }
 
     @Test
