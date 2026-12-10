@@ -155,9 +155,9 @@ Marco: os três vazamentos detectados; SARIF válido; starter funcionando; overh
 - [ ] Aviso quando classe com `@Sensitive` sobrescreve `toString` expondo o campo (heurística documentada).
 
 ### C5.1 Reporter SARIF (reporter). Depende de C4.2
-- [ ] Gera SARIF 2.1.0 conforme mapeamento do ADR-003, com `codeFlows` e `partialFingerprints`.
-- [ ] Validado contra o JSON Schema oficial em teste.
-- [ ] Nenhum `snippet`; mensagem só com valor mascarado.
+- [x] Gera SARIF 2.1.0 conforme mapeamento do ADR-003, com `codeFlows` e `partialFingerprints`.
+- [x] Validado contra o JSON Schema oficial em teste.
+- [x] Nenhum `snippet`; mensagem só com valor mascarado.
 
 ### C5.2 Spring Boot starter (spring-boot-starter)
 - [ ] Propriedades `leaktrace.*` mapeadas para `LeakTraceConfig` (mesmos nomes do YAML), com metadata para autocompletar.
