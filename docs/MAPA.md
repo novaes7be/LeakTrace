@@ -17,7 +17,7 @@ Pacote base: `io.github.novaes7be.leaktrace.<pacote>`.
 | `leaktrace-processor/` | `processor` | B | validação de anotações no build | core | (semana 5) |
 | `leaktrace-sinks/` | `sinks` | C | LOG, HTTP_RESPONSE, EXCEPTION | core | (semanas 3–4) |
 | `leaktrace-reporter/` | `reporter` | C | terminal, JSON, SARIF | core | (semanas 2–5) |
-| `leaktrace-spring-boot-starter/` | `spring` | C | auto-configuração Spring Boot | montagem | (semana 5) |
+| `leaktrace-spring-boot-starter/` | `spring` | C | propriedades `leaktrace.*` entregues ao agente (ADR-005) | montagem | `LeakTraceAutoConfiguration`, `LeakTraceProperties` |
 | `leaktrace-action/` | — | C | GitHub Action (SARIF + comentário no PR) | nenhum módulo Java | (semana 6) |
 | `integration-tests/` | `it` | B | ponta a ponta com agente | montagem | (semana 3+) |
 | `demo-app/` | `demo` | C | Spring Boot 4 com 3 vazamentos plantados | annotations | `DemoData`, `PlantedLeaksTest` |
