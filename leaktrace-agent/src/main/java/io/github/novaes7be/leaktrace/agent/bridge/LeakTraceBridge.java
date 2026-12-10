@@ -5,11 +5,14 @@ import io.github.novaes7be.leaktrace.annotations.SensitiveType;
 import io.github.novaes7be.leaktrace.core.event.CodeLocation;
 import io.github.novaes7be.leaktrace.core.event.Origin;
 import io.github.novaes7be.leaktrace.core.event.TaintEvent;
+import io.github.novaes7be.leaktrace.core.sink.InterceptionPoint;
 import io.github.novaes7be.leaktrace.core.sink.Sink;
+import io.github.novaes7be.leaktrace.core.sink.SinkOutcome;
 import io.github.novaes7be.leaktrace.core.sink.SinkPolicy;
 import io.github.novaes7be.leaktrace.core.taint.TaintInfo;
 import io.github.novaes7be.leaktrace.engine.TaintEngine;
 import java.util.List;
+import java.util.Map;
 import java.util.Objects;
 import java.util.concurrent.atomic.AtomicLong;
 import java.util.function.Consumer;
@@ -68,6 +71,50 @@ public final class LeakTraceBridge {
                 new Origin(Origin.Kind.ANNOTATION, origin, CodeLocation.UNKNOWN), List.of()));
         } catch (Throwable error) {
             ERRORS.incrementAndGet();
+        } finally {
+            exit();
+        }
+    }
+
+    /** Resposta de {@link #onSink} que manda pular a chamada (BLOCK). Comparar por identidade. */
+    public static final Object[] BLOCKED = new Object[0];
+
+    /**
+     * Chamado na entrada de um método ou construtor interceptado.
+     *
+     * @param sink      índice do sink na lista instalada
+     * @param point     índice do {@link InterceptionPoint} no sink
+     * @param arguments argumentos da chamada (não são alterados)
+     * @return {@code null} para seguir sem alteração, {@link #BLOCKED} para pular a chamada ou
+     *         uma cópia dos argumentos com as substituições
+     */
+    public static Object[] onSink(int sink, int point, Object[] arguments) {
+        State current = state;
+        if (current == null || arguments == null || !current.engine.hasMarks() || !enter()) {
+            return null;
+        }
+        try {
+            Sink target = current.sinks.get(sink);
+            InterceptionPoint interception = target.interceptionPoints().get(point);
+            SinkOutcome outcome = target.inspect(
+                new BridgeInvocation(interception, arguments, current.engine, current.policy));
+            if (!outcome.events().isEmpty()) {
+                current.events.accept(outcome.events());
+            }
+            if (outcome instanceof SinkOutcome.Block) {
+                return BLOCKED;
+            }
+            if (outcome instanceof SinkOutcome.Replace replace) {
+                Object[] copy = arguments.clone();
+                for (Map.Entry<Integer, Object> entry : replace.replacements().entrySet()) {
+                    copy[entry.getKey()] = entry.getValue();
+                }
+                return copy;
+            }
+            return null;
+        } catch (Throwable error) {
+            ERRORS.incrementAndGet();
+            return null;
         } finally {
             exit();
         }

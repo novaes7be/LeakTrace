@@ -13,6 +13,7 @@ import java.lang.instrument.Instrumentation;
 import java.util.List;
 import net.bytebuddy.agent.ByteBuddyAgent;
 import net.bytebuddy.agent.builder.ResettableClassFileTransformer;
+import net.bytebuddy.dynamic.ClassFileLocator;
 import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
@@ -32,7 +33,7 @@ class SourceInstrumentationTest {
     static void install() {
         instrumentation = ByteBuddyAgent.install();
         LeakTraceBridge.install(ENGINE, List.of(), FakeSinkPolicy.defaults(), events -> { });
-        transformer = Installer.installSources(instrumentation);
+        transformer = Installer.installSources(instrumentation, ClassFileLocator.NoOp.INSTANCE);
     }
 
     @AfterAll
