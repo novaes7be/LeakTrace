@@ -26,6 +26,7 @@ public final class TaintEngine implements TaintLookup {
 
     private final WeakIdentityMap<TaintInfo> tainted = new WeakIdentityMap<>();
     private final ContentIndex content;
+    private volatile boolean marked;
 
     public TaintEngine() {
         this(DEFAULT_CONTENT_CAPACITY, DEFAULT_MAX_TEXT_LENGTH);
@@ -48,6 +49,7 @@ public final class TaintEngine implements TaintLookup {
                 return false;
             }
             TaintInfo previous = tainted.put(value, info);
+            marked = true;
             if (value instanceof CharSequence text && !info.equals(previous)) {
                 if (previous == null) {
                     content.add(text, info);
@@ -100,6 +102,14 @@ public final class TaintEngine implements TaintLookup {
         } catch (Throwable error) {
             return List.of();
         }
+    }
+
+    /**
+     * {@code true} se algum valor já foi marcado nesta JVM. Leitura de um campo volátil: é o teste
+     * do caminho comum nos sinks, antes de qualquer outro trabalho.
+     */
+    public boolean hasMarks() {
+        return marked;
     }
 
     /** {@code true} se nenhum valor textual está indexado: atalho para o caminho comum. */

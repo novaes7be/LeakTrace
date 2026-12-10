@@ -24,8 +24,10 @@ class TaintEngineTest {
     @Test
     void marksByIdentity() {
         String value = new String("111.444.777-35");
+        assertFalse(engine.hasMarks());
 
         assertTrue(engine.mark(value, CPF));
+        assertTrue(engine.hasMarks());
 
         assertEquals(CPF, engine.lookup(value).orElseThrow());
         assertTrue(engine.lookup(new String("111.444.777-35")).isEmpty());
