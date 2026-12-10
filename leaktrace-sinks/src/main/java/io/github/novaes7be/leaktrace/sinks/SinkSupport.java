@@ -41,7 +41,7 @@ public final class SinkSupport {
     /** Inspeciona os argumentos de {@code from} (inclusivo) a {@code to} (exclusivo, limitado ao total). */
     public static SinkOutcome inspect(SinkInvocation invocation, String sinkId, SinkType type, int from, int to) {
         try {
-            Scan scan = new Scan(invocation, new SinkRef(sinkId, type, invocation.callSite()));
+            Scan scan = new Scan(invocation, sinkId, type);
             Map<Integer, Object> replacements = new HashMap<>();
             for (int i = from, end = Math.min(to, invocation.argumentCount()); i < end; i++) {
                 Object argument = invocation.argument(i);
@@ -70,15 +70,26 @@ public final class SinkSupport {
 
         private final SinkInvocation invocation;
         private final SinkPolicy policy;
-        private final SinkRef sink;
+        private final String sinkId;
+        private final SinkType type;
+        private SinkRef sink;
         private final Instant now = Instant.now();
         private final List<TaintEvent> events = new ArrayList<>();
         private boolean block;
 
-        Scan(SinkInvocation invocation, SinkRef sink) {
+        Scan(SinkInvocation invocation, String sinkId, SinkType type) {
             this.invocation = invocation;
             this.policy = invocation.policy();
-            this.sink = sink;
+            this.sinkId = sinkId;
+            this.type = type;
+        }
+
+        /** Call site só é calculado quando há achado: no agente ele percorre a pilha. */
+        private SinkRef sink() {
+            if (sink == null) {
+                sink = new SinkRef(sinkId, type, invocation.callSite());
+            }
+            return sink;
         }
 
         /** Substituto do array se algum elemento mudou; senão {@code null}. */
@@ -132,7 +143,7 @@ public final class SinkSupport {
 
         private Action record(TaintInfo info, String masked) {
             Action action = policy.action(info.origin(), info.action());
-            events.add(new TaintEvent(info.type(), masked, info.origin(), info.propagationPath(), sink,
+            events.add(new TaintEvent(info.type(), masked, info.origin(), info.propagationPath(), sink(),
                 policy.severity(info.origin(), info.type()), now));
             if (action == Action.BLOCK) {
                 block = true;
