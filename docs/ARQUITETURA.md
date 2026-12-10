@@ -45,8 +45,8 @@ Correspondência entre ação e desfecho: `MASK` → `Replace`, `BLOCK` → `Blo
 
 ## Ciclo de vida em runtime
 
-1. **premain** (`agent`): lê argumentos (`-javaagent:leaktrace-agent.jar=config=leaktrace.yml`), carrega `LeakTraceConfig` (YAML via Jackson relocado no agente; ausente → `LeakTraceConfig.defaults()`).
-2. **Descoberta**: `ServiceLoader` encontra `Rule`, `Sink` e `Reporter` empacotados no jar do agente. Regras desligadas na configuração são descartadas.
+1. **premain** (`agent`): lê argumentos (`-javaagent:leaktrace-agent.jar=alertOnly=true,minSeverity=MEDIUM`) sobre `LeakTraceConfig.defaults()`. Leitor YAML (A3.1) ainda não implementado.
+2. **Descoberta**: `ServiceLoader` encontra `Rule`, `Sink` e `Reporter` empacotados no jar do agente. Todas as regras ficam carregadas; as ativas são recalculadas a cada configuração.
 3. **Bootstrap**: classes que o código instrumentado do JDK chama (motor de taint, ponte para sinks) vão para o classloader de bootstrap (`appendToBootstrapClassLoaderSearch`), ver ADR-002.
 4. **Instrumentação**: o agente traduz cada `InterceptionPoint` em matcher ByteBuddy (`Advice` inline) e instrumenta:
    - **fontes**: leitura de campos, parâmetros, accessors e componentes de record com `@Sensitive` marca o valor no motor;
@@ -54,7 +54,8 @@ Correspondência entre ação e desfecho: `MASK` → `Replace`, `BLOCK` → `Blo
    - **sinks**: chamadas declaradas pelos `Sink`s.
 5. **Na chamada de sink**: o advice monta uma `SinkInvocation` (sem copiar argumentos), chama `Sink#inspect`, aplica o `SinkOutcome` (segue, substitui argumentos ou não executa) e entrega os eventos ao pipeline.
 6. **Pipeline de eventos**: filtra por `minimumSeverity` e allowlist, aplica overrides de severidade e repassa a cada `Reporter`.
-7. **Shutdown hook**: `Reporter#close()` em todos (resumo no terminal, arquivos JSON/SARIF).
+7. **Reconfiguração** (opcional, ADR-005): com o starter, ao subir o contexto Spring, `LeakTraceBridge.reconfigure` troca política e filtro do pipeline de forma atômica.
+8. **Shutdown hook**: `Reporter#close()` em todos (resumo no terminal, arquivos JSON/SARIF).
 
 ## Rastreio de taint
 
@@ -63,7 +64,7 @@ Detalhes e alternativas em [ADR-001](adr/ADR-001-rastreio-por-identidade.md).
 - Mapa de chaves fracas comparadas por identidade (`WeakIdentityMap`, implementação própria). Não usar `java.util.WeakHashMap`, que compara por `equals`.
 - Não marcar strings internadas nem constantes de compilação.
 - Busca por conteúdo (ADR-004): `findIn` encontra valores marcados dentro da mensagem final do log, da exceção ou do corpo HTTP, mesmo quando a identidade se perdeu (concatenação com `+`, `String.format`, serializadores).
-- Segunda linha de defesa: nos sinks, as `Rule`s varrem o payload textual para pegar dados que perderam o taint (ex.: reconstruídos via `char[]`). Achados por regra têm `Origin.Kind.RULE`.
+- Segunda linha de defesa (pendente, B4.2): nos sinks, as `Rule`s varrem o payload textual para pegar dados que perderam o taint (ex.: reconstruídos via `char[]`). Achados por regra terão `Origin.Kind.RULE`. Hoje as regras só definem a máscara do tipo.
 
 ## Isolamento de falhas e desempenho
 
@@ -74,7 +75,7 @@ Detalhes e alternativas em [ADR-001](adr/ADR-001-rastreio-por-identidade.md).
 
 ## Empacotamento
 
-- `leaktrace-agent` gera um jar shaded com motor, regras, sinks e reporters. Dependências de terceiros (ByteBuddy, Jackson) relocadas para `io.github.novaes7be.leaktrace.shaded.*`.
+- `leaktrace-agent` gera um jar shaded com motor, regras, sinks e reporters. Dependências de terceiros (ByteBuddy) relocadas para `io.github.novaes7be.leaktrace.shaded.*`.
 - `leaktrace-spring-boot-starter` traduz propriedades `leaktrace.*` para `LeakTraceConfig` e as entrega ao agente em runtime (ADR-005); não reimplementa instrumentação.
 - `leaktrace-processor` roda no build do usuário (annotation processing) e valida o uso de `@Sensitive`/`@Ignore`; não participa do runtime.
 - `leaktrace-bom` alinha versões para consumidores; não tem parent, para não exportar o `dependencyManagement` de terceiros.
@@ -89,6 +90,8 @@ Detalhes e alternativas em [ADR-001](adr/ADR-001-rastreio-por-identidade.md).
 
 ## Configuração
 
+Hoje por argumentos do agente (`alertOnly`, `minSeverity`) e, em apps Spring Boot, por propriedades `leaktrace.*` via starter (ADR-005). O modelo é o mesmo `LeakTraceConfig`; em YAML do Spring:
+
 ```yaml
 leaktrace:
   alert-only: false          # true: nada é mascarado/bloqueado, só reportado
@@ -98,9 +101,11 @@ leaktrace:
       severity: CRITICAL
       action: BLOCK
   allowlist:
-    - location: com.acme.audit.*
+    - location-pattern: com.acme.audit.*
       reason: logger de auditoria já mascara
 ```
+
+Saídas em arquivo por propriedade de sistema: `-Dleaktrace.report.json`, `-Dleaktrace.report.sarif`.
 
 Precedência da ação: `alert-only` > `rules[].action` (achados daquela regra) > `@Sensitive.action` (padrão `MASK`). Resolvida por `SinkPolicy` (ADR-004). Ids de regra duplicados e listas nulas são rejeitados na construção do modelo.
 
@@ -109,9 +114,9 @@ Precedência da ação: `alert-only` > `rules[].action` (achados daquela regra) 
 | Nível | Onde | Como |
 |-------|------|------|
 | Unitário | cada módulo | JUnit 5 + fakes de `leaktrace-core:test-fixtures` (`FakeSink`, `FakeRule`, `FakeReporter`, `FakeTaintLookup`, `FakeSinkInvocation`, `TestData`) |
-| Linha de base | `demo-app` | `PlantedLeaksTest` prova que os três vazamentos existem sem agente |
-| Ponta a ponta | `integration-tests` | sobe o demo-app com `-javaagent` e prova que os vazamentos são mascarados/bloqueados/reportados |
-| Desempenho | `agent` (JMH) | overhead de propagação e de sink |
+| Linha de base | `demo-app` | `PlantedLeaksTest` prova que os cinco vazamentos existem sem agente |
+| Ponta a ponta | `integration-tests` | sobe o demo-app com `-javaagent` e prova que os vazamentos são mascarados e reportados (JSON, SARIF), e que `leaktrace.*` do Spring reconfigura o agente |
+| Desempenho | `agent` (JMH) | overhead de sink (pendente, A5.1) |
 
 Dados de teste são sempre sintéticos (`DemoData`, `TestData`).
 

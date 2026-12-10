@@ -146,8 +146,8 @@ Marco: os três vazamentos detectados; SARIF válido; starter funcionando; overh
 - [ ] Dry-run de deploy sem erros.
 
 ### B5.1 Integração: vazamento #2 e allowlist (integration-tests). Depende de C4.1
-- [ ] Com agente: token interno não aparece no JSON de `/api/me`; evento HTTP_RESPONSE reportado.
-- [ ] Entrada de allowlist para o call site suprime o evento.
+- [x] Com agente: token interno não aparece no JSON de `/api/me`; evento HTTP_RESPONSE reportado. *(`LeaksWithAgentIT`.)*
+- [x] Entrada de allowlist para o call site suprime o evento. *(`SpringStarterIT`, via `leaktrace.allowlist`.)*
 - [ ] `@Ignore` em um campo do demo suprime o evento.
 
 ### B5.2 Processor completo (processor)
@@ -190,6 +190,6 @@ Marco: 0.1.0 publicado no Maven Central; Action usável em outro repositório.
 - [x] Workflow de exemplo neste repositório usando a Action no demo-app.
 
 ### C6.2 Documentação de uso (docs, README)
-- [ ] README raiz com quickstart (agente em app qualquer e via starter), configuração, saídas e limitações.
-- [ ] `demo-app/README.md` com o passo a passo antes/depois do agente.
-- [ ] PLANO, ARQUITETURA, MAPA e docs/GUIA.md revisados e consistentes com o código.
+- [x] README raiz com quickstart (agente em app qualquer e via starter), configuração, saídas e limitações.
+- [x] `demo-app/README.md` com o passo a passo antes/depois do agente.
+- [x] PLANO, ARQUITETURA, MAPA e docs/GUIA.md revisados e consistentes com o código.

@@ -46,7 +46,7 @@ Também em core: TaintLookup (identidade + busca por conteúdo), SinkPolicy (pol
 ## Comandos
 - Build completo: ./mvnw -q clean verify
 - Um módulo: ./mvnw -q -pl leaktrace-<modulo> -am verify
-- Demo sem agente: ./mvnw -pl demo-app -am spring-boot:run
+- Demo sem agente: ./mvnw -q -pl demo-app,leaktrace-agent -am package -DskipTests && java -jar demo-app/target/demo-app-0.1.0-SNAPSHOT.jar
 - Demo com agente: ver demo-app/README.md
 - Depurar instrumentação: `-Dleaktrace.debug=true` (classes instrumentadas e erros)
 
