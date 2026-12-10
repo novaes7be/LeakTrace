@@ -31,3 +31,5 @@ java -javaagent:leaktrace-agent/target/leaktrace-agent-0.1.0-SNAPSHOT.jar -jar d
 ```
 
 Só reportar, sem alterar a saída: `-javaagent:...jar=alertOnly=true`.
+
+No shutdown, o agente grava `leaktrace-report.json` no diretório atual (`-Dleaktrace.report.json=<caminho>` muda; `off` desliga).
