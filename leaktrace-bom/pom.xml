@@ -37,6 +37,26 @@
             </dependency>
             <dependency>
                 <groupId>io.github.novaes7be</groupId>
+                <artifactId>leaktrace-taint-engine</artifactId>
+                <version>${project.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>io.github.novaes7be</groupId>
+                <artifactId>leaktrace-rules</artifactId>
+                <version>${project.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>io.github.novaes7be</groupId>
+                <artifactId>leaktrace-sinks</artifactId>
+                <version>${project.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>io.github.novaes7be</groupId>
+                <artifactId>leaktrace-reporter</artifactId>
+                <version>${project.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>io.github.novaes7be</groupId>
                 <artifactId>leaktrace-agent</artifactId>
                 <version>${project.version}</version>
             </dependency>
