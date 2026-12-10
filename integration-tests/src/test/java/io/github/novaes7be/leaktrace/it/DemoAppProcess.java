@@ -62,6 +62,14 @@ final class DemoAppProcess implements AutoCloseable {
         return http.send(request, HttpResponse.BodyHandlers.ofString());
     }
 
+    HttpResponse<String> get(String path) throws IOException, InterruptedException {
+        HttpRequest request = HttpRequest.newBuilder(URI.create("http://localhost:" + port + path))
+            .timeout(Duration.ofSeconds(10))
+            .GET()
+            .build();
+        return http.send(request, HttpResponse.BodyHandlers.ofString());
+    }
+
     String stdout() throws IOException {
         return Files.readString(stdout);
     }

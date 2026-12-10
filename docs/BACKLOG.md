@@ -122,7 +122,7 @@ Marco: vazamentos #1 (CPF no log) e #3 (senha na exceção) detectados e mascara
 - [ ] Teste: CPF construído via `char[]` (sem taint) ainda é detectado no log.
 
 ### C4.1 Sink HTTP_RESPONSE (sinks). Depende de C2.2
-- [ ] Intercepta escrita no corpo (Servlet `ServletOutputStream`/`PrintWriter`) e serialização Spring (`HttpMessageConverter#write`).
+- [ ] Intercepta escrita no corpo (Servlet `ServletOutputStream`/`PrintWriter`) e serialização Spring (`HttpMessageConverter#write`). *(Parcial: `JsonGenerator#writeString` no Jackson 2 e 3 (`http.jackson`), que cobre o JSON do Spring; Servlet e outros conversores pendentes.)*
 - [ ] Headers de resposta inspecionados.
 
 ### C4.2 Reporter JSON (reporter)

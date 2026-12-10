@@ -139,6 +139,6 @@ class Slf4jLogSinkTest {
     void sinksAreRegisteredInServiceLoader() {
         List<String> ids = ServiceLoader.load(Sink.class).stream()
             .map(p -> p.get().id()).sorted().collect(Collectors.toList());
-        assertEquals(List.of("exception.message", "log.slf4j"), ids);
+        assertEquals(List.of("exception.message", "http.jackson", "log.slf4j"), ids);
     }
 }
