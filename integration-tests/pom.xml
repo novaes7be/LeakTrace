@@ -58,6 +58,8 @@
                         <configuration>
                             <outputDirectory>${project.build.directory}/it-jars</outputDirectory>
                             <stripVersion>true</stripVersion>
+                            <!-- Sem isto, um jar SNAPSHOT antigo em it-jars nunca é trocado (builds sem clean). -->
+                            <overWriteSnapshots>true</overWriteSnapshots>
                             <artifactItems>
                                 <artifactItem>
                                     <groupId>io.github.novaes7be</groupId>
