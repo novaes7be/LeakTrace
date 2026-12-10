@@ -47,7 +47,8 @@ Também em core: TaintLookup (identidade + busca por conteúdo), SinkPolicy (pol
 - Build completo: ./mvnw -q clean verify
 - Um módulo: ./mvnw -q -pl leaktrace-<modulo> -am verify
 - Demo sem agente: ./mvnw -pl demo-app -am spring-boot:run
-- Demo com agente: ver demo-app/README.md (a partir da semana 3)
+- Demo com agente: ver demo-app/README.md
+- Depurar instrumentação: `-Dleaktrace.debug=true` (classes instrumentadas e erros)
 
 ## Regras para o Claude Code
 - Antes de editar, identifique o módulo e seu dono; mexa só no módulo da tarefa.

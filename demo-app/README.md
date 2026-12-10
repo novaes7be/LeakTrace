@@ -21,4 +21,11 @@
 mvn -pl demo-app -am spring-boot:run
 ```
 
-Com o agente: a definir quando `leaktrace-agent` gerar o jar (backlog semana 3).
+Com o agente (vazamentos #1 e #3 saem mascarados e são reportados no stderr):
+
+```bash
+./mvnw -q -pl demo-app,leaktrace-agent -am package -DskipTests
+java -javaagent:leaktrace-agent/target/leaktrace-agent-0.1.0-SNAPSHOT.jar -jar demo-app/target/demo-app-0.1.0-SNAPSHOT.jar
+```
+
+Só reportar, sem alterar a saída: `-javaagent:...jar=alertOnly=true`. O vazamento #2 (HTTP) depende do sink HTTP (C4.1).
