@@ -51,6 +51,7 @@
 
         <!-- Dependencias -->
         <junit.version>5.13.4</junit.version>
+        <json-schema-validator.version>1.5.6</json-schema-validator.version>
         <mockito.version>5.23.0</mockito.version>
         <bytebuddy.version>1.18.15</bytebuddy.version>
         <slf4j.version>2.0.20</slf4j.version>
@@ -94,6 +95,12 @@
 
     <dependencyManagement>
         <dependencies>
+            <!-- Só em teste: valida o SARIF contra o schema oficial (reporter). -->
+            <dependency>
+                <groupId>com.networknt</groupId>
+                <artifactId>json-schema-validator</artifactId>
+                <version>${json-schema-validator.version}</version>
+            </dependency>
             <!-- Modulos internos -->
             <dependency>
                 <groupId>io.github.novaes7be</groupId>

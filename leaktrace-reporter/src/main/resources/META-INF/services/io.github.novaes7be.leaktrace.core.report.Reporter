@@ -1,2 +1,3 @@
 io.github.novaes7be.leaktrace.reporter.TerminalReporter
 io.github.novaes7be.leaktrace.reporter.json.JsonReporter
+io.github.novaes7be.leaktrace.reporter.sarif.SarifReporter

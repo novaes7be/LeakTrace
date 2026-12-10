@@ -98,10 +98,11 @@ class JsonReporterTest {
 
     @Test
     void pathComesFromPropertyWithDefaultAndOff() {
-        assertEquals(Path.of("leaktrace-report.json"), JsonReporter.resolve(null));
-        assertEquals(Path.of("leaktrace-report.json"), JsonReporter.resolve(" "));
-        assertEquals(Path.of("out/x.json"), JsonReporter.resolve(" out/x.json "));
-        assertNull(JsonReporter.resolve("OFF"));
+        assertEquals(Path.of("leaktrace-report.json"), JsonReporter.resolve(null, JsonReporter.DEFAULT_FILE));
+        assertEquals(Path.of("leaktrace-report.json"), JsonReporter.resolve(" ", JsonReporter.DEFAULT_FILE));
+        assertEquals(Path.of("out/x.json"), JsonReporter.resolve(" out/x.json ", JsonReporter.DEFAULT_FILE));
+        assertNull(JsonReporter.resolve("OFF", JsonReporter.DEFAULT_FILE));
+        assertNull(JsonReporter.resolve(null, null));
 
         String previous = System.getProperty(JsonReporter.PATH_PROPERTY);
         try {
@@ -124,6 +125,6 @@ class JsonReporterTest {
     @Test
     void registeredForServiceLoader() {
         List<String> ids = ServiceLoader.load(Reporter.class).stream().map(p -> p.get().id()).sorted().toList();
-        assertEquals(List.of("json", "terminal"), ids);
+        assertEquals(List.of("json", "sarif", "terminal"), ids);
     }
 }

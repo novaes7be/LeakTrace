@@ -8,12 +8,11 @@ import io.github.novaes7be.leaktrace.core.event.Severity;
 import io.github.novaes7be.leaktrace.core.event.SinkRef;
 import io.github.novaes7be.leaktrace.core.event.TaintEvent;
 import io.github.novaes7be.leaktrace.core.sink.SinkType;
+import io.github.novaes7be.leaktrace.reporter.file.FileReporter;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
-import java.nio.file.AtomicMoveNotSupportedException;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.nio.file.StandardCopyOption;
 import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;
@@ -69,20 +68,7 @@ public record JsonReport(Instant generatedAt, long dropped, List<TaintEvent> eve
 
     /** Grava em {@code file} de forma atômica (arquivo temporário + move), criando os diretórios. */
     public void write(Path file) throws IOException {
-        Path target = file.toAbsolutePath();
-        Files.createDirectories(target.getParent());
-        Path temporary = Files.createTempFile(target.getParent(), target.getFileName().toString(), ".tmp");
-        try {
-            Files.writeString(temporary, toJson(), StandardCharsets.UTF_8);
-            try {
-                Files.move(temporary, target, StandardCopyOption.REPLACE_EXISTING,
-                    StandardCopyOption.ATOMIC_MOVE);
-            } catch (AtomicMoveNotSupportedException unsupported) {
-                Files.move(temporary, target, StandardCopyOption.REPLACE_EXISTING);
-            }
-        } finally {
-            Files.deleteIfExists(temporary);
-        }
+        FileReporter.writeAtomically(file, toJson());
     }
 
     public static JsonReport read(Path file) throws IOException {
