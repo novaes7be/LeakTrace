@@ -2,8 +2,10 @@ package io.github.novaes7be.leaktrace.agent;
 
 import io.github.novaes7be.leaktrace.core.config.LeakTraceConfig;
 import io.github.novaes7be.leaktrace.core.event.Severity;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
+import java.util.Set;
 
 /**
  * Argumentos do {@code -javaagent:leaktrace-agent.jar=chave=valor,...}.
@@ -36,6 +38,26 @@ final class AgentArgs {
             }
         }
         return new LeakTraceConfig(List.of(), List.of(), alertOnly, minimum);
+    }
+
+    /** Chaves presentes nos argumentos: na reconfiguração pelo starter, elas vencem as propriedades. */
+    static Set<String> explicitKeys(String args) {
+        Set<String> keys = new HashSet<>();
+        if (args != null && !args.isBlank()) {
+            for (String pair : args.split(",")) {
+                keys.add(pair.split("=", 2)[0].trim());
+            }
+        }
+        return keys;
+    }
+
+    /** {@code fromSpring} com o que foi passado explicitamente em {@code args} por cima. */
+    static LeakTraceConfig merge(String args, LeakTraceConfig fromSpring) {
+        LeakTraceConfig fromArgs = parse(args);
+        Set<String> explicit = explicitKeys(args);
+        return new LeakTraceConfig(fromSpring.rules(), fromSpring.allowlist(),
+            explicit.contains("alertOnly") ? fromArgs.alertOnly() : fromSpring.alertOnly(),
+            explicit.contains("minSeverity") ? fromArgs.minimumSeverity() : fromSpring.minimumSeverity());
     }
 
     private static boolean parseBoolean(String key, String value) {

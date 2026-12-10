@@ -6,6 +6,12 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import io.github.novaes7be.leaktrace.agent.bridge.LeakTraceBridge;
+import io.github.novaes7be.leaktrace.annotations.Action;
+import io.github.novaes7be.leaktrace.core.config.LeakTraceConfig;
+import io.github.novaes7be.leaktrace.core.config.RuleConfig;
+import io.github.novaes7be.leaktrace.core.event.CodeLocation;
+import io.github.novaes7be.leaktrace.core.event.Origin;
+import io.github.novaes7be.leaktrace.core.event.Severity;
 import java.io.IOException;
 import java.io.OutputStream;
 import java.lang.instrument.Instrumentation;
@@ -16,6 +22,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 import java.util.jar.JarFile;
 import java.util.jar.JarOutputStream;
 import org.junit.jupiter.api.AfterEach;
@@ -52,6 +59,22 @@ class AgentStartTest {
         EventPipeline pipeline = AgentStarter.start("minSeverity=LOW", instrumentation, null);
 
         assertTrue(LeakTraceBridge.isActive());
+        pipeline.close();
+    }
+
+    @Test
+    void springConfigurationReachesThePolicyButExplicitArgumentsWin() throws IOException {
+        EventPipeline pipeline = AgentStarter.start("minSeverity=LOW", instrumentation, null);
+        Origin origin = new Origin(Origin.Kind.ANNOTATION, "a.B#c", CodeLocation.UNKNOWN);
+        assertEquals(Action.MASK, LeakTraceBridge.currentPolicy().action(origin, Action.MASK));
+
+        assertTrue(LeakTraceBridge.reconfigure(new LeakTraceConfig(
+            List.of(new RuleConfig("br.cnpj", false, Optional.empty(), Optional.empty())), List.of(), true,
+            Severity.CRITICAL)));
+
+        assertEquals(Action.ALERT, LeakTraceBridge.currentPolicy().action(origin, Action.MASK));
+        assertEquals(List.of("br.cpf", "card.pan"),
+            LeakTraceBridge.currentPolicy().rules().stream().map(r -> r.id()).toList());
         pipeline.close();
     }
 

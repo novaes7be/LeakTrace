@@ -23,10 +23,15 @@ final class AgentStarter {
      */
     static EventPipeline start(String args, Instrumentation instrumentation, Path bootstrapJar) throws IOException {
         LeakTraceConfig config = AgentArgs.parse(args);
-        Components components = Components.load(config, AgentStarter.class.getClassLoader());
+        Components components = Components.load(AgentStarter.class.getClassLoader());
         EventPipeline pipeline = new EventPipeline(config, components.reporters());
         LeakTraceBridge.install(new TaintEngine(), components.sinks(),
-            new ConfigPolicy(config, components.rules()), pipeline);
+            new ConfigPolicy(config, components.activeRules(config)), pipeline);
+        LeakTraceBridge.onReconfigure(fromSpring -> {
+            LeakTraceConfig merged = AgentArgs.merge(args, fromSpring);
+            pipeline.reconfigure(merged);
+            LeakTraceBridge.replacePolicy(new ConfigPolicy(merged, components.activeRules(merged)));
+        });
         ClassFileLocator bootstrapClasses = bootstrapJar == null
             ? ClassFileLocator.NoOp.INSTANCE
             : ClassFileLocator.ForJarFile.of(bootstrapJar.toFile());

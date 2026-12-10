@@ -2,6 +2,7 @@ package io.github.novaes7be.leaktrace.agent.bridge;
 
 import io.github.novaes7be.leaktrace.annotations.Action;
 import io.github.novaes7be.leaktrace.annotations.SensitiveType;
+import io.github.novaes7be.leaktrace.core.config.LeakTraceConfig;
 import io.github.novaes7be.leaktrace.core.event.CodeLocation;
 import io.github.novaes7be.leaktrace.core.event.Origin;
 import io.github.novaes7be.leaktrace.core.event.TaintEvent;
@@ -30,6 +31,7 @@ public final class LeakTraceBridge {
     private static final ThreadLocal<int[]> DEPTH = new ThreadLocal<>();
     private static final ThreadLocal<int[]> SINK_DEPTH = new ThreadLocal<>();
     private static volatile State state;
+    private static volatile Consumer<LeakTraceConfig> reconfigurer;
 
     private LeakTraceBridge() {
     }
@@ -44,6 +46,46 @@ public final class LeakTraceBridge {
     /** Desliga a ponte. Uso interno e em testes. */
     public static void uninstall() {
         state = null;
+        reconfigurer = null;
+    }
+
+    /** Registra quem aplica uma configuração nova (o agente, no premain). */
+    public static void onReconfigure(Consumer<LeakTraceConfig> action) {
+        reconfigurer = action;
+    }
+
+    /**
+     * Aplica uma configuração vinda de fora do agente (o starter Spring Boot chama por reflexão).
+     * Nunca lança.
+     *
+     * @return {@code true} se aplicada; {@code false} sem agente ativo ou em caso de erro
+     */
+    public static boolean reconfigure(LeakTraceConfig config) {
+        Consumer<LeakTraceConfig> action = reconfigurer;
+        if (state == null || action == null || config == null) {
+            return false;
+        }
+        try {
+            action.accept(config);
+            return true;
+        } catch (Throwable error) {
+            ERRORS.incrementAndGet();
+            return false;
+        }
+    }
+
+    /** Política em uso, ou {@code null} sem agente ativo. */
+    public static SinkPolicy currentPolicy() {
+        State current = state;
+        return current == null ? null : current.policy;
+    }
+
+    /** Troca a política mantendo motor, sinks e pipeline; chamadas em curso terminam com a antiga. */
+    public static void replacePolicy(SinkPolicy policy) {
+        State current = state;
+        if (current != null && policy != null) {
+            state = new State(current.engine, current.sinks, policy, current.events);
+        }
     }
 
     public static boolean isActive() {

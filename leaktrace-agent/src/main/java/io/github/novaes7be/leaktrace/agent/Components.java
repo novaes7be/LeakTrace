@@ -13,7 +13,8 @@ import java.util.function.Function;
 
 /**
  * Regras, sinks e reporters descobertos via {@link ServiceLoader}, em ordem de id. Um provedor
- * que falha ao carregar é ignorado com aviso; regras desligadas na configuração ficam de fora.
+ * que falha ao carregar é ignorado com aviso. {@code rules} traz todas as regras; as desligadas
+ * numa configuração saem em {@link #activeRules}, que pode mudar quando o starter reconfigura.
  */
 record Components(List<Rule> rules, List<Sink> sinks, List<Reporter> reporters) {
 
@@ -23,14 +24,20 @@ record Components(List<Rule> rules, List<Sink> sinks, List<Reporter> reporters) 
         reporters = List.copyOf(reporters);
     }
 
-    static Components load(LeakTraceConfig config, ClassLoader loader) {
-        List<Rule> rules = new ArrayList<>();
-        for (Rule rule : load(Rule.class, loader, Rule::id)) {
+    static Components load(ClassLoader loader) {
+        return new Components(load(Rule.class, loader, Rule::id), load(Sink.class, loader, Sink::id),
+            load(Reporter.class, loader, Reporter::id));
+    }
+
+    /** Regras ligadas em {@code config}, na ordem de id. */
+    List<Rule> activeRules(LeakTraceConfig config) {
+        List<Rule> active = new ArrayList<>();
+        for (Rule rule : rules) {
             if (isEnabled(config, rule.id())) {
-                rules.add(rule);
+                active.add(rule);
             }
         }
-        return new Components(rules, load(Sink.class, loader, Sink::id), load(Reporter.class, loader, Reporter::id));
+        return active;
     }
 
     static boolean isEnabled(LeakTraceConfig config, String ruleId) {
