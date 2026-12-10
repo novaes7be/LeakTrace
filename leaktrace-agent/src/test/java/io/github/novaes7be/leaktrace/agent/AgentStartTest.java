@@ -33,7 +33,10 @@ class AgentStartTest {
             if (method.getName().equals("appendToBootstrapClassLoaderSearch")) {
                 appended.add((JarFile) args[0]);
             }
-            return null;
+            if (method.getReturnType() == boolean.class) {
+                return false;
+            }
+            return method.getReturnType().isArray() ? new Class<?>[0] : null;
         });
 
     @AfterEach
