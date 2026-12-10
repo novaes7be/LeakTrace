@@ -1,0 +1,2 @@
+io.github.novaes7be.leaktrace.sinks.Slf4jLogSink
+io.github.novaes7be.leaktrace.sinks.ThrowableMessageSink
