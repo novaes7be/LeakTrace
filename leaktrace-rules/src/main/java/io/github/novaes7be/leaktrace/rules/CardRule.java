@@ -6,7 +6,9 @@ import java.util.regex.Pattern;
 
 /**
  * Número de cartão (PAN): 13 a 19 dígitos, separados ou não por espaço/hífen, com Luhn
- * obrigatório. Máscara: {@code **** NNNN} (só os 4 últimos, como o PCI DSS permite exibir).
+ * obrigatório e primeiro dígito de 2 a 6 (bandeiras de pagamento pela ISO/IEC 7812: Visa, Mastercard,
+ * Amex, Elo, Hipercard, Discover, JCB, Diners). Isso descarta timestamps em milissegundos e IDs
+ * numéricos comuns em logs. Máscara: {@code **** NNNN} (só os 4 últimos, como o PCI DSS permite exibir).
  */
 public final class CardRule extends PatternRule {
 
@@ -36,7 +38,7 @@ public final class CardRule extends PatternRule {
 
     @Override
     boolean isValid(int[] d) {
-        return d.length >= 13 && d.length <= 19 && !Digits.allSame(d) && Digits.luhn(d);
+        return d.length >= 13 && d.length <= 19 && d[0] >= 2 && d[0] <= 6 && !Digits.allSame(d) && Digits.luhn(d);
     }
 
     @Override
