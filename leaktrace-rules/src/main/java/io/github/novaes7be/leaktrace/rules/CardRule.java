@@ -18,7 +18,7 @@ public final class CardRule extends PatternRule {
         Pattern.compile("(?<![0-9])[0-9](?:[ -]?[0-9]){12,18}(?![0-9])");
 
     public CardRule() {
-        super(CANDIDATE);
+        super(CANDIDATE, 13);
     }
 
     @Override

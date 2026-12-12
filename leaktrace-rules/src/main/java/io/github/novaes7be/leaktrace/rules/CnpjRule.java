@@ -15,7 +15,7 @@ public final class CnpjRule extends PatternRule {
     private static final int[] SECOND = {6, 5, 4, 3, 2, 9, 8, 7, 6, 5, 4, 3, 2};
 
     public CnpjRule() {
-        super(CANDIDATE);
+        super(CANDIDATE, 14);
     }
 
     @Override

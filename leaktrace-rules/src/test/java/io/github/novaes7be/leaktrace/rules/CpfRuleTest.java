@@ -53,4 +53,15 @@ class CpfRuleTest {
         assertFalse(rule.mask("111.444.777-35").contains("444"));
         assertEquals("CpfRule[br.cpf]", rule.toString());
     }
+
+    @Test
+    void onlyRunsOfDigitsAndSeparatorsAreSearched() {
+        assertTrue(rule.find("pedido 98231 total=165.40 ".repeat(20)).isEmpty());
+        assertTrue(rule.find("a1b2c3d4e5f6g7h8i9j0k1").isEmpty());
+        assertTrue(rule.find("").isEmpty());
+        assertEquals(List.of(new Match(4, 18)), rule.find("cpf:111.444.777-35/x"));
+        assertEquals(List.of(new Match(0, 11)), rule.find("11144477735"));
+        assertEquals(List.of(new Match(3, 14)), rule.find("id=11144477735;"));
+        assertTrue(rule.find("911144477735").isEmpty());
+    }
 }
