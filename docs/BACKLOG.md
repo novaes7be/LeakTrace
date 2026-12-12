@@ -118,8 +118,8 @@ Marco: vazamentos #1 (CPF no log) e #3 (senha na exceção) detectados e mascara
 
 ### B4.2 Regras como segunda linha nos sinks (rules + sinks, em par com C). Depende de B2.4, C2.2
 - [x] Decisão de contrato resolvida no ADR-004: o sink recebe as regras ativas por `SinkInvocation.policy().rules()`.
-- [ ] Sinks varrem o payload textual com as `Rule`s ativas; achado gera evento com `Origin.Kind.RULE`.
-- [ ] Teste: CPF construído via `char[]` (sem taint) ainda é detectado no log.
+- [x] Sinks varrem o payload textual com as `Rule`s ativas; achado gera evento com `Origin.Kind.RULE`. *(`SinkSupport`, todos os sinks; vazamento #6 do demo.)*
+- [x] Teste: CPF construído via `char[]` (sem taint) ainda é detectado no log. *(`RuleSecondLineTest`, `LeaksWithAgentIT`.)*
 
 ### C4.1 Sink HTTP_RESPONSE (sinks). Depende de C2.2
 - [ ] Intercepta escrita no corpo (Servlet `ServletOutputStream`/`PrintWriter`) e serialização Spring (`HttpMessageConverter#write`). *(Parcial: Jackson 2 e 3 (`http.jackson`) e Servlet (`http.servlet`: `ServletOutputStream` e o writer do Tomcat). Pendentes: writers de Jetty/Undertow; call site da escrita pelo writer aponta para o wrapper do Spring, não para o controller.)*

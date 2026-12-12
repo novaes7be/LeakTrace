@@ -20,7 +20,7 @@ Pacote base: `io.github.novaes7be.leaktrace.<pacote>`.
 | `leaktrace-spring-boot-starter/` | `spring` | C | propriedades `leaktrace.*` entregues ao agente (ADR-005) | montagem | `LeakTraceAutoConfiguration`, `LeakTraceProperties` |
 | `leaktrace-action/` | — | C | GitHub Action (SARIF + comentário no PR) | nenhum módulo Java | `action.yml`, `leaktrace_action.py` |
 | `integration-tests/` | `it` | B | ponta a ponta com agente | montagem | `LeaksWithAgentIT`, `SpringStarterIT`, `DemoAppProcess` |
-| `demo-app/` | `demo` | C | Spring Boot 4 com 5 vazamentos plantados | annotations, starter | `DemoData`, `PlantedLeaksTest`, `scripts/run-with-agent.sh` |
+| `demo-app/` | `demo` | C | Spring Boot 4 com 6 vazamentos plantados | annotations, starter | `DemoData`, `PlantedLeaksTest`, `scripts/run-with-agent.sh` |
 
 Cada módulo tem um `README.md` com responsabilidade, dono, API pública e dependências.
 
