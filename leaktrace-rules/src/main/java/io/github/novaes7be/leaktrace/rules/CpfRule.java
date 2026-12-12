@@ -15,7 +15,7 @@ public final class CpfRule extends PatternRule {
     private static final int[] SECOND = {11, 10, 9, 8, 7, 6, 5, 4, 3, 2};
 
     public CpfRule() {
-        super(CANDIDATE);
+        super(CANDIDATE, 11);
     }
 
     @Override
