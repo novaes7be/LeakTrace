@@ -20,6 +20,7 @@ Pacote base: `io.github.novaes7be.leaktrace.<pacote>`.
 | `leaktrace-spring-boot-starter/` | `spring` | C | propriedades `leaktrace.*` entregues ao agente (ADR-005) | montagem | `LeakTraceAutoConfiguration`, `LeakTraceProperties` |
 | `leaktrace-action/` | — | C | GitHub Action (SARIF + comentário no PR) | nenhum módulo Java | `action.yml`, `leaktrace_action.py` |
 | `integration-tests/` | `it` | B | ponta a ponta com agente | montagem | `LeaksWithAgentIT`, `SpringStarterIT`, `DemoAppProcess` |
+| `benchmarks/` | `bench` | A | JMH e carga no demo, com e sem agente (manual, não publicado) | montagem | `Main`, `SinkInspectBenchmark`, `AgentOverheadBenchmark`, `LoadTest` |
 | `demo-app/` | `demo` | C | Spring Boot 4 com 6 vazamentos plantados | annotations, starter | `DemoData`, `PlantedLeaksTest`, `scripts/run-with-agent.sh` |
 
 Cada módulo tem um `README.md` com responsabilidade, dono, API pública e dependências.
@@ -70,6 +71,7 @@ Usar os fakes em outro módulo:
 | Documento | Conteúdo |
 |-----------|----------|
 | [PLANO.md](PLANO.md) | objetivo, cronograma de 6 semanas, definição de pronto, riscos |
+| [PERFORMANCE.md](PERFORMANCE.md) | overhead medido e como reproduzir |
 | [ARQUITETURA.md](ARQUITETURA.md) | camadas, contratos, ciclo de vida, empacotamento, testes |
 | [BACKLOG.md](BACKLOG.md) | tarefas por dev, semanas 2 a 6, com critérios de aceite |
 | [PLANO-DETALHADO.md](PLANO-DETALHADO.md) | escopo do M50 (~50%), decisões pendentes, mapa de classes e classloaders, fases, plano dos devs B e C |

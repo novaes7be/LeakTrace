@@ -17,6 +17,7 @@ leaktrace/
 ├── leaktrace-action/         GitHub Action (comentário PR)[C]
 ├── demo-app/                 Spring Boot com vazamentos   [C]
 ├── integration-tests/        ponta a ponta                [B]
+├── benchmarks/               JMH e carga (manual)         [A]
 └── docs/                     PLANO, ARQUITETURA, MAPA, ADRs, BACKLOG
 
 Detalhe por módulo (pacote, tipos, dependências): docs/MAPA.md.
@@ -31,7 +32,7 @@ Também em core: TaintLookup (identidade + busca por conteúdo), SinkPolicy (pol
 ## Regras de dependência (verificadas no build)
 - Módulo de biblioteca depende apenas de core e annotations (maven-enforcer).
 - Nunca um módulo depender de outro módulo de implementação.
-- Isentos por serem de montagem: agent, spring-boot-starter, integration-tests, demo-app.
+- Isentos por serem de montagem: agent, spring-boot-starter, integration-tests, demo-app, benchmarks.
 - agent é o único que usa ByteBuddy (enforcer); reporter é o único que escreve no terminal (Checkstyle).
 
 ## Convenções
@@ -39,7 +40,7 @@ Também em core: TaintLookup (identidade + busca por conteúdo), SinkPolicy (pol
 - demo-app e spring-boot-starter usam Spring Boot 4.1.2 e JUnit 6 (exigido pelo Boot 4); só eles.
 - Commits convencionais; um PR por tarefa; 1 aprovação; CI verde (Java 17 e 21).
 - Revisão cruzada: A revisa B, B revisa C, C revisa A.
-- Pacote base: io.github.novaes7be.leaktrace.<modulo>. Exceções (hífen não é válido): taint-engine → `engine`, spring-boot-starter → `spring`, integration-tests → `it`, demo-app → `demo`.
+- Pacote base: io.github.novaes7be.leaktrace.<modulo>. Exceções (hífen não é válido): taint-engine → `engine`, spring-boot-starter → `spring`, integration-tests → `it`, demo-app → `demo`, benchmarks → `bench`.
 - Cobertura mínima por módulo: 80% linhas, 70% branches (JaCoCo). Baixar exige justificativa no pom.
 - Estilo: config/checkstyle; 4 espaços, 120 colunas.
 
@@ -48,5 +49,6 @@ Também em core: TaintLookup (identidade + busca por conteúdo), SinkPolicy (pol
 - Um módulo: ./mvnw -q -pl leaktrace-<modulo> -am verify
 - Demo sem agente: ./mvnw -q -pl demo-app,leaktrace-agent -am package -DskipTests && java -jar demo-app/target/demo-app-0.1.0-SNAPSHOT.jar
 - Demo com agente: ver demo-app/README.md
+- Overhead: java -jar benchmarks/target/benchmarks.jar (ver docs/PERFORMANCE.md)
 - Depurar instrumentação: `-Dleaktrace.debug=true` (classes instrumentadas e erros)
 

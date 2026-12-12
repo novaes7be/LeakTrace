@@ -22,7 +22,7 @@ Fluxo de dados: `annotations/rules -> taint-engine -> sinks -> TaintEvent (core)
 |--------|---------|------------------|
 | Contratos | `leaktrace-annotations`, `leaktrace-core` | `annotations` (o core) e nada mais |
 | Bibliotecas | `taint-engine`, `rules`, `sinks`, `reporter`, `processor` | só `core` e `annotations` |
-| Montagem | `agent`, `spring-boot-starter`, `integration-tests`, `demo-app` | qualquer módulo |
+| Montagem | `agent`, `spring-boot-starter`, `integration-tests`, `demo-app`, `benchmarks` | qualquer módulo |
 | Distribuição | `bom`, `action` | nenhum módulo Java |
 
 Verificado no build (maven-enforcer `enforce-module-boundaries`). Módulos de montagem desligam a regra no próprio pom. ByteBuddy é proibido fora do agente (exceto em escopo de teste, por causa do Mockito). Só o `reporter` escreve no terminal (Checkstyle `noConsoleOutput`).
@@ -63,7 +63,7 @@ Detalhes e alternativas em [ADR-001](adr/ADR-001-rastreio-por-identidade.md).
 
 - Mapa de chaves fracas comparadas por identidade (`WeakIdentityMap`, implementação própria). Não usar `java.util.WeakHashMap`, que compara por `equals`.
 - Não marcar strings internadas nem constantes de compilação.
-- Busca por conteúdo (ADR-004): `findIn` encontra valores marcados dentro da mensagem final do log, da exceção ou do corpo HTTP, mesmo quando a identidade se perdeu (concatenação com `+`, `String.format`, serializadores).
+- Busca por conteúdo (ADR-004): `findIn` encontra valores marcados dentro da mensagem final do log, da exceção ou do corpo HTTP, mesmo quando a identidade se perdeu (concatenação com `+`, `String.format`, serializadores). Custo O(tamanho do texto), independente de quantos valores estão vivos (hash rolante por prefixo em `ContentIndex`).
 - Segunda linha de defesa (B4.2): nos sinks (`SinkSupport`), as `Rule`s ativas varrem o mesmo texto depois da busca por taint, para pegar dados nunca marcados ou que perderam o taint (ex.: reconstruídos via `char[]`). Achado por regra tem `Origin.Kind.RULE`, ação padrão `MASK` (sobrescrita por `rules[].action`) e severidade da regra. Trecho já achado por taint, ou por regra anterior na ordem de carga, não é contado de novo. Valor marcado por identidade inteira não é varrido.
 
 ## Isolamento de falhas e desempenho
@@ -71,7 +71,7 @@ Detalhes e alternativas em [ADR-001](adr/ADR-001-rastreio-por-identidade.md).
 - Todo advice captura `Throwable`, incrementa um contador interno e segue com o comportamento original. O agente nunca derruba a aplicação.
 - `Sink#inspect` e `Reporter#report` não podem lançar exceção nem bloquear; reporters lentos enfileiram.
 - O caminho comum (argumento sem taint) precisa ser O(1): uma consulta ao mapa por argumento.
-- Overhead medido com JMH e com o demo-app sob carga a partir da semana 3; meta de p99 em [PLANO.md](PLANO.md).
+- Overhead medido com JMH e com o demo-app sob carga (módulo `benchmarks`); números e método em [PERFORMANCE.md](PERFORMANCE.md), meta em [PLANO.md](PLANO.md).
 
 ## Empacotamento
 
@@ -116,7 +116,7 @@ Precedência da ação: `alert-only` > `rules[].action` (achados daquela regra) 
 | Unitário | cada módulo | JUnit 5 + fakes de `leaktrace-core:test-fixtures` (`FakeSink`, `FakeRule`, `FakeReporter`, `FakeTaintLookup`, `FakeSinkInvocation`, `TestData`) |
 | Linha de base | `demo-app` | `PlantedLeaksTest` prova que os seis vazamentos existem sem agente |
 | Ponta a ponta | `integration-tests` | sobe o demo-app com `-javaagent` e prova que os vazamentos são mascarados e reportados (JSON, SARIF), e que `leaktrace.*` do Spring reconfigura o agente |
-| Desempenho | `agent` (JMH) | overhead de sink (pendente, A5.1) |
+| Desempenho | `benchmarks` (JMH + carga, manual) | custo por chamada de sink, fonte e propagação; p50/p99 do demo com e sem agente |
 
 Dados de teste são sempre sintéticos (`DemoData`, `TestData`).
 

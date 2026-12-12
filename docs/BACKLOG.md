@@ -136,9 +136,9 @@ Marco: vazamentos #1 (CPF no log) e #3 (senha na exceção) detectados e mascara
 Marco: os três vazamentos detectados; SARIF válido; starter funcionando; overhead medido.
 
 ### A5.1 Benchmark de overhead (agent)
-- [ ] JMH para propagação (`concat`, `append`) e sink LOG, com e sem agente.
-- [ ] Carga no demo-app (ex.: 10k requisições) com p50/p99 com e sem agente, registrada em `docs/PERFORMANCE.md`.
-- [ ] Meta do PLANO atingida ou ADR explicando o desvio e o plano.
+- [x] JMH para propagação (`concat`, `append`) e sink LOG, com e sem agente. *(Módulo `benchmarks`.)*
+- [x] Carga no demo-app (ex.: 10k requisições) com p50/p99 com e sem agente, registrada em `docs/PERFORMANCE.md`.
+- [ ] Meta do PLANO atingida ou ADR explicando o desvio e o plano. *(p50 dentro; p99 inconclusivo: o ruído da máquina (±30%) supera a meta. Falta medir com gerador de carga separado, ver PERFORMANCE.md.)*
 
 ### A5.2 Preparar publicação (bom, agent, raiz)
 - [ ] `sources`, `javadoc` e assinatura GPG em perfil `release`; `central-publishing-maven-plugin` configurado.
