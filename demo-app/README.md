@@ -16,6 +16,8 @@
 | 5 | HTTP_RESPONSE | `GET /api/diagnostics` | token no corpo texto, escrito direto no writer do Servlet |
 | 6 | LOG | `GET /api/customers/lookup?cpf=52998224725` | CPF de parâmetro sem `@Sensitive`; só a regra `br.cpf` acha |
 
+`@Ignore`: no cadastro, `AuditTrail` registra o CPF completo num log de auditoria (`@Ignore(types = CPF)`); com o agente, essa linha sai intacta e sem evento. Não é vazamento plantado.
+
 Controle sem dado sensível: `GET /api/products` (log + JSON), usado na medição de overhead ([docs/PERFORMANCE.md](../docs/PERFORMANCE.md)).
 
 `PlantedLeaksTest` prova que todos acontecem sem o agente; `LeaksWithAgentIT` e `SpringStarterIT` (integration-tests) provam o efeito do agente.
