@@ -148,7 +148,7 @@ Marco: os três vazamentos detectados; SARIF válido; starter funcionando; overh
 ### B5.1 Integração: vazamento #2 e allowlist (integration-tests). Depende de C4.1
 - [x] Com agente: token interno não aparece no JSON de `/api/me`; evento HTTP_RESPONSE reportado. *(`LeaksWithAgentIT`.)*
 - [x] Entrada de allowlist para o call site suprime o evento. *(`SpringStarterIT`, via `leaktrace.allowlist`.)*
-- [ ] `@Ignore` em um campo do demo suprime o evento.
+- [x] `@Ignore` no demo suprime o evento. *(No método que chama o log, `AuditTrail`; linha intacta e sem evento. Em campo, só impede a marcação: ADR-006.)*
 
 ### B5.2 Processor completo (processor)
 - [ ] Processor registrado em `META-INF/services`; demo-app compila com ele ativo.
