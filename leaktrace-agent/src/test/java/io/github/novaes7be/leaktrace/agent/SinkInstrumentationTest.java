@@ -81,6 +81,39 @@ class SinkInstrumentationTest {
     }
 
     @Test
+    void ignoredCallerKeepsTheValueAndReportsNothing() throws Exception {
+        String token = taint("tok-ignorado-0000", SensitiveType.TOKEN, Action.BLOCK);
+        Object logger = newInstance("RecordingLogger");
+
+        invoke("IgnoringCaller", "audit", logger, "t={}", token);
+        invoke("IgnoringCaller", "viaLambda", logger, "t={}", token);
+        Class.forName(APP + "IgnoringCaller$Audit")
+            .getMethod("call", Class.forName(APP + "TestLogger"), String.class, Object.class)
+            .invoke(null, logger, "t={}", token);
+
+        assertEquals(List.of(List.of("t={}", token), List.of("t={}", token), List.of("t={}", token)), calls(logger));
+        assertTrue(EVENTS.isEmpty(), EVENTS.toString());
+    }
+
+    @Test
+    void ignoreListsOnlyTheNamedTypes() throws Exception {
+        String cpf = taint("111.444.777-35", SensitiveType.CPF, Action.MASK);
+        String token = taint("tok-visivel-0000", SensitiveType.TOKEN, Action.MASK);
+        Object logger = newInstance("RecordingLogger");
+
+        Class.forName(APP + "IgnoringCaller")
+            .getMethod("cpfOnly", Class.forName(APP + "TestLogger"), String.class, Object.class, Object.class)
+            .invoke(null, logger, "{} {}", cpf, token);
+        Class.forName(APP + "IgnoringCaller$Audit")
+            .getMethod("call", Class.forName(APP + "TestLogger"), String.class, Object.class)
+            .invoke(null, logger, "c={}", cpf);
+
+        assertEquals(List.of(SensitiveType.TOKEN, SensitiveType.CPF),
+            EVENTS.stream().map(TaintEvent::dataType).toList());
+        assertArrayEquals(new Object[] {"[CPF]", "[TOKEN]"}, (Object[]) calls(logger).get(0).get(1));
+    }
+
+    @Test
     void varargsArrayIsReplaced() throws Exception {
         String cpf = taint("111.444.777-35", SensitiveType.CPF, Action.MASK);
         Object logger = newInstance("RecordingLogger");
@@ -168,6 +201,12 @@ class SinkInstrumentationTest {
         String copy = new String(value);
         ENGINE.mark(copy, TestData.taintInfo(type, action));
         return copy;
+    }
+
+    private static void invoke(String type, String method, Object logger, String format, Object argument)
+        throws Exception {
+        Class.forName(APP + type).getMethod(method, Class.forName(APP + "TestLogger"), String.class, Object.class)
+            .invoke(null, logger, format, argument);
     }
 
     private static Object newInstance(String simpleName) throws Exception {

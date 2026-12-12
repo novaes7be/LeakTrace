@@ -119,6 +119,18 @@ public final class LeakTraceBridge {
         }
     }
 
+    /**
+     * Eventos fora do {@code @Ignore} do call site. Se todos forem ignorados, a chamada segue sem
+     * alteração e sem evento. Se só parte for, os outros são reportados e o desfecho da chamada
+     * (máscara, bloqueio) vale para todos, porque um desfecho não se separa por tipo.
+     */
+    static List<TaintEvent> notIgnored(List<TaintEvent> events, CallSites.Site site) {
+        if (site.ignored().isEmpty()) {
+            return events;
+        }
+        return events.stream().filter(event -> !site.ignores(event.dataType())).toList();
+    }
+
     /** Resposta de {@link #onSink} que manda pular a chamada (BLOCK). Comparar por identidade. */
     public static final Object[] BLOCKED = new Object[0];
 
@@ -139,11 +151,17 @@ public final class LeakTraceBridge {
         try {
             Sink target = current.sinks.get(sink);
             InterceptionPoint interception = target.interceptionPoints().get(point);
-            SinkOutcome outcome = target.inspect(
-                new BridgeInvocation(interception, arguments, current.engine, current.policy));
-            if (!outcome.events().isEmpty()) {
-                current.events.accept(outcome.events());
+            BridgeInvocation invocation = new BridgeInvocation(interception, arguments, current.engine,
+                current.policy);
+            SinkOutcome outcome = target.inspect(invocation);
+            if (outcome.events().isEmpty()) {
+                return null;
             }
+            List<TaintEvent> events = notIgnored(outcome.events(), invocation.site());
+            if (events.isEmpty()) {
+                return null;
+            }
+            current.events.accept(events);
             if (outcome instanceof SinkOutcome.Block) {
                 return BLOCKED;
             }
