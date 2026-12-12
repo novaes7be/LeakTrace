@@ -14,6 +14,7 @@
 | 3 | EXCEPTION | `POST /api/login` (senha errada) | senha digitada na mensagem da exception e no corpo do erro |
 | 4 | HTTP_RESPONSE | `GET /api/diagnostics` | token no header `X-Internal-Token` |
 | 5 | HTTP_RESPONSE | `GET /api/diagnostics` | token no corpo texto, escrito direto no writer do Servlet |
+| 6 | LOG | `GET /api/customers/lookup?cpf=52998224725` | CPF de parâmetro sem `@Sensitive`; só a regra `br.cpf` acha |
 
 `PlantedLeaksTest` prova que todos acontecem sem o agente; `LeaksWithAgentIT` e `SpringStarterIT` (integration-tests) provam o efeito do agente.
 
@@ -38,12 +39,14 @@ curl -s -H 'Content-Type: application/json' -d '{"name":"Ana","cpf":"111.444.777
 curl -s -H 'Content-Type: application/json' -d '{"username":"demo","password":"senha-errada-0000"}' localhost:8080/api/login
 curl -s localhost:8080/api/me
 curl -s -i localhost:8080/api/diagnostics
+curl -s 'localhost:8080/api/customers/lookup?cpf=52998224725'
 ```
 
 Tudo vaza:
 
 ```
 log:          Cliente cadastrado: nome=Ana cpf=111.444.777-35
+log:          Consulta de cliente: cpf=52998224725
 /api/login:   "message":"Credenciais invalidas: usuario=demo senha=senha-errada-0000"
 /api/me:      {"username":"demo","internalToken":"lt_demo_tok_0000000000000000"}
 header:       X-Internal-Token: lt_demo_tok_0000000000000000
@@ -62,6 +65,7 @@ Repita os `curl`. O valor real não sai mais:
 
 ```
 log:          Cliente cadastrado: nome=Ana cpf=***.***.***-35
+log:          Consulta de cliente: cpf=***.***.***-25
 /api/login:   "message":"Credenciais invalidas: usuario=demo senha=[PASSWORD]"
 /api/me:      {"username":"demo","internalToken":"[TOKEN]"}
 header:       X-Internal-Token: [TOKEN]
@@ -76,13 +80,14 @@ E cada achado aparece no stderr na hora (pacote `io.github.novaes7be.leaktrace.d
 [LeakTrace] CRITICAL TOKEN [TOKEN] em HTTP_RESPONSE http.jackson ... origem ANNOTATION demo.ProfileController#internalToken
 [LeakTrace] CRITICAL TOKEN [TOKEN] em HTTP_RESPONSE http.header demo.DiagnosticsController#diagnostics(DiagnosticsController.java:24) ...
 [LeakTrace] CRITICAL TOKEN [TOKEN] em HTTP_RESPONSE http.servlet ...
+[LeakTrace] HIGH CPF ***.***.***-25 em LOG log.slf4j demo.CustomerController#lookup(CustomerController.java:30) origem RULE br.cpf
 ```
 
 No Ctrl+C, o resumo e o `leaktrace-report.json` no diretório atual:
 
 ```
-[LeakTrace] Resumo: 5 achados
-[LeakTrace]   CPF LOG: 1
+[LeakTrace] Resumo: 6 achados
+[LeakTrace]   CPF LOG: 2
 [LeakTrace]   PASSWORD EXCEPTION: 1
 [LeakTrace]   TOKEN HTTP_RESPONSE: 3
 ```

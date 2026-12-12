@@ -29,6 +29,7 @@ curl -s -o /dev/null -H "$JSON" -d '{"name":"Ana","cpf":"111.444.777-35"}' "$BAS
 curl -s -o /dev/null -H "$JSON" -d '{"username":"demo","password":"senha-errada-0000"}' "$BASE/api/login"
 curl -s -o /dev/null "$BASE/api/me"
 curl -s -o /dev/null "$BASE/api/diagnostics"
+curl -s -o /dev/null "$BASE/api/customers/lookup?cpf=52998224725"
 
 kill -TERM "$PID"
 wait "$PID" || true
