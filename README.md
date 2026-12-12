@@ -127,7 +127,7 @@ Relatórios só contêm valores mascarados. O SARIF vai para o GitHub Code Scann
 - Valores com a mesma instância de `String` vindos de duas fontes mostram a primeira origem.
 - Eventos antes do contexto Spring subir usam a configuração dos argumentos do agente.
 - Java 24+: a JVM avisa sobre `sun.misc.Unsafe` usado pelo ByteBuddy embutido; é só um aviso.
-- Overhead ainda não medido (benchmark pendente, meta p99 até +15%).
+- Overhead: ~0,3 µs por chamada de log curta, ~6 µs por KB de texto; p50 do demo praticamente igual ([docs/PERFORMANCE.md](docs/PERFORMANCE.md)).
 
 ## Build
 
