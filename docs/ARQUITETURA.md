@@ -52,7 +52,7 @@ Correspondência entre ação e desfecho: `MASK` → `Replace`, `BLOCK` → `Blo
    - **fontes**: leitura de campos, parâmetros, accessors e componentes de record com `@Sensitive` marca o valor no motor;
    - **propagação** (opcional, ADR-004): `String`, `StringBuilder` e afins copiam o taint para o resultado e registram `PropagationStep`; sem ela, os sinks encontram o valor por conteúdo (`findIn`) e o `propagationPath` fica vazio;
    - **sinks**: chamadas declaradas pelos `Sink`s.
-5. **Na chamada de sink**: o advice monta uma `SinkInvocation` (sem copiar argumentos), chama `Sink#inspect`, aplica o `SinkOutcome` (segue, substitui argumentos ou não executa) e entrega os eventos ao pipeline.
+5. **Na chamada de sink**: o advice monta uma `SinkInvocation` (sem copiar argumentos), chama `Sink#inspect`, aplica o `SinkOutcome` (segue, substitui argumentos ou não executa) e entrega os eventos ao pipeline. Se o método ou a classe que chamou o sink tem `@Ignore` para todos os tipos achados, a chamada segue intacta e sem evento (ADR-006).
 6. **Pipeline de eventos**: filtra por `minimumSeverity` e allowlist, aplica overrides de severidade e repassa a cada `Reporter`.
 7. **Reconfiguração** (opcional, ADR-005): com o starter, ao subir o contexto Spring, `LeakTraceBridge.reconfigure` troca política e filtro do pipeline de forma atômica.
 8. **Shutdown hook**: `Reporter#close()` em todos (resumo no terminal, arquivos JSON/SARIF).

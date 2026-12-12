@@ -31,7 +31,7 @@ record LoginRequest(String username, @Sensitive(type = SensitiveType.PASSWORD) S
 ProfileController(@Value("${internal.token}") @Sensitive(type = SensitiveType.TOKEN) String token) { }
 ```
 
-`@Sensitive` vale em parâmetros, componentes de record e retornos de método (texto: `String`, `CharSequence`, `char[]`, `byte[]`). Ação por fonte: `@Sensitive(type = ..., action = Action.BLOCK)`. `@Ignore(reason = "...")` no parâmetro, método ou classe impede a marcação.
+`@Sensitive` vale em parâmetros, componentes de record e retornos de método (texto: `String`, `CharSequence`, `char[]`, `byte[]`). Ação por fonte: `@Sensitive(type = ..., action = Action.BLOCK)`. `@Ignore(reason = "...")` no parâmetro, método ou classe impede a marcação. No método (ou classe) que chama o log ou escreve a resposta, a chamada segue sem alteração e sem evento para os tipos listados, por exemplo numa trilha de auditoria que precisa do valor completo ([ADR-006](docs/adr/ADR-006-ignore-no-call-site.md)).
 
 O valor anotado é achado no sink mesmo depois de concatenado, formatado ou serializado. Sem anotação, as regras ainda acham CPF, CNPJ e cartão no texto que chega aos sinks (dígitos verificadores e Luhn obrigatórios), com origem `RULE br.cpf`.
 
