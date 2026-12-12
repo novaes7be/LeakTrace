@@ -1,8 +1,11 @@
 package io.github.novaes7be.leaktrace.sinks;
 
 import io.github.novaes7be.leaktrace.annotations.Action;
+import io.github.novaes7be.leaktrace.core.event.CodeLocation;
+import io.github.novaes7be.leaktrace.core.event.Origin;
 import io.github.novaes7be.leaktrace.core.event.SinkRef;
 import io.github.novaes7be.leaktrace.core.event.TaintEvent;
+import io.github.novaes7be.leaktrace.core.rule.Match;
 import io.github.novaes7be.leaktrace.core.rule.Rule;
 import io.github.novaes7be.leaktrace.core.sink.SinkInvocation;
 import io.github.novaes7be.leaktrace.core.sink.SinkOutcome;
@@ -12,6 +15,7 @@ import io.github.novaes7be.leaktrace.core.taint.TaintInfo;
 import io.github.novaes7be.leaktrace.core.taint.TaintedSpan;
 import java.time.Instant;
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -26,8 +30,11 @@ import java.util.Optional;
  *   <li>por identidade ({@code lookup}): o objeto inteiro é o dado marcado;</li>
  *   <li>por conteúdo ({@code findIn}), se for texto: valores marcados que perderam a identidade.</li>
  * </ol>
- * A 2ª linha de defesa por regras ({@code policy().rules()} varrendo o texto, backlog B4.2) entra
- * em {@link #contentEdits}.
+ * Depois, a 2ª linha de defesa: as regras ativas ({@code policy().rules()}) varrem o mesmo texto
+ * e acham dados que nunca foram marcados ou perderam o taint (ex.: CPF montado à mão ou via
+ * {@code char[]}). Achado por regra tem origem {@link Origin.Kind#RULE} e ação padrão MASK
+ * (sobrescrita por {@code rules[].action}). Trecho já achado por taint, ou por regra anterior,
+ * não gera achado de novo.
  *
  * <p>Precedência entre achados de uma chamada: qualquer BLOCK bloqueia; senão MASK substitui só
  * os trechos com MASK; ALERT só reporta. Qualquer erro interno resulta em
@@ -162,20 +169,51 @@ public final class SinkSupport {
         }
 
         private List<Masker.Edit> contentEdits(CharSequence text) {
-            List<TaintedSpan> spans = invocation.taint().findIn(text);
-            if (spans.isEmpty()) {
-                return List.of();
-            }
             List<Rule> rules = policy.rules();
+            List<int[]> taken = new ArrayList<>();
             List<Masker.Edit> edits = new ArrayList<>();
-            for (TaintedSpan span : spans) {
+            for (TaintedSpan span : invocation.taint().findIn(text)) {
+                taken.add(new int[] {span.start(), span.end()});
                 CharSequence found = text.subSequence(span.start(), span.end());
                 String masked = Masker.mask(span.info().type(), found, rules);
                 if (record(span.info(), masked) == Action.MASK) {
                     edits.add(new Masker.Edit(span.start(), span.end(), masked));
                 }
             }
+            for (Rule rule : rules) {
+                for (Match match : rule.find(text)) {
+                    if (overlaps(taken, match)) {
+                        continue;
+                    }
+                    taken.add(new int[] {match.start(), match.end()});
+                    String masked = rule.mask(text.subSequence(match.start(), match.end()));
+                    if (recordRule(rule, masked) == Action.MASK) {
+                        edits.add(new Masker.Edit(match.start(), match.end(), masked));
+                    }
+                }
+            }
+            edits.sort(Comparator.comparingInt(Masker.Edit::start));
             return edits;
+        }
+
+        private static boolean overlaps(List<int[]> taken, Match match) {
+            for (int[] range : taken) {
+                if (match.start() < range[1] && range[0] < match.end()) {
+                    return true;
+                }
+            }
+            return false;
+        }
+
+        private Action recordRule(Rule rule, String masked) {
+            Origin origin = new Origin(Origin.Kind.RULE, rule.id(), CodeLocation.UNKNOWN);
+            Action action = policy.action(origin, Action.MASK);
+            events.add(new TaintEvent(rule.type(), masked, origin, List.of(), sink(),
+                policy.severity(origin, rule.type()), now));
+            if (action == Action.BLOCK) {
+                block = true;
+            }
+            return action;
         }
 
         private Action record(TaintInfo info, String masked) {
