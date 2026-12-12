@@ -41,6 +41,7 @@
         <module>leaktrace-action</module>
         <module>integration-tests</module>
         <module>demo-app</module>
+        <module>benchmarks</module>
     </modules>
 
     <properties>

@@ -46,6 +46,15 @@ class PlantedLeaksTest {
     }
 
     @Test
+    void productsAreAControlWithoutSensitiveData() throws Exception {
+        HttpResponse<String> response = http.send(
+            HttpRequest.newBuilder(uri("/api/products")).GET().build(), HttpResponse.BodyHandlers.ofString());
+
+        assertThat(response.statusCode()).isEqualTo(200);
+        assertThat(response.body()).contains("\"name\":\"Caderno\"");
+    }
+
+    @Test
     void leak2TokenReachesHttpResponse() throws Exception {
         HttpResponse<String> response = http.send(
             HttpRequest.newBuilder(uri("/api/me")).GET().build(), HttpResponse.BodyHandlers.ofString());
