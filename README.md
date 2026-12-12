@@ -33,7 +33,7 @@ ProfileController(@Value("${internal.token}") @Sensitive(type = SensitiveType.TO
 
 `@Sensitive` vale em parâmetros, componentes de record e retornos de método (texto: `String`, `CharSequence`, `char[]`, `byte[]`). Ação por fonte: `@Sensitive(type = ..., action = Action.BLOCK)`. `@Ignore(reason = "...")` no parâmetro, método ou classe impede a marcação.
 
-Só o que está anotado é rastreado. O valor é achado no sink mesmo depois de concatenado, formatado ou serializado.
+O valor anotado é achado no sink mesmo depois de concatenado, formatado ou serializado. Sem anotação, as regras ainda acham CPF, CNPJ e cartão no texto que chega aos sinks (dígitos verificadores e Luhn obrigatórios), com origem `RULE br.cpf`.
 
 ### 2a. Qualquer aplicação Java
 
@@ -63,7 +63,7 @@ leaktrace.allowlist[0].reason=trilha de auditoria exige o documento
 
 ### 3. Veja o antes e depois
 
-O [demo-app](demo-app/README.md) tem cinco vazamentos plantados e o passo a passo.
+O [demo-app](demo-app/README.md) tem seis vazamentos plantados e o passo a passo.
 
 ## O que é coberto
 
@@ -75,14 +75,16 @@ O [demo-app](demo-app/README.md) tem cinco vazamentos plantados e o passo a pass
 | HTTP_RESPONSE | `http.servlet` | corpo escrito em `ServletOutputStream` e no writer do Tomcat |
 | HTTP_RESPONSE | `http.header` | `HttpServletResponse#setHeader/addHeader` |
 
-Máscaras por tipo (definidas pelas regras, ajustáveis em `leaktrace.rules[n]`):
+Regras (detectam sem anotação e definem a máscara do tipo; ajustáveis em `leaktrace.rules[n]`):
 
-| Regra | Tipo | Máscara |
-|-------|------|---------|
-| `br.cpf` | CPF | `***.***.***-35` (2 últimos dígitos) |
-| `br.cnpj` | CNPJ | `**.***.***/****-95` (2 últimos) |
-| `card.pan` | CREDIT_CARD | `**** 1111` (4 últimos) |
-| sem regra | `TOKEN`, `PASSWORD`, `API_KEY`... | `[TOKEN]`, `[PASSWORD]` |
+| Regra | Tipo | Detecta | Máscara |
+|-------|------|---------|---------|
+| `br.cpf` | CPF | 11 dígitos, com ou sem pontuação, dígitos verificadores válidos | `***.***.***-35` (2 últimos) |
+| `br.cnpj` | CNPJ | 14 dígitos, com ou sem pontuação, dígitos verificadores válidos | `**.***.***/****-95` (2 últimos) |
+| `card.pan` | CREDIT_CARD | 13 a 19 dígitos, Luhn, começa com 2 a 6 | `**** 1111` (4 últimos) |
+
+Achado por regra usa a ação `MASK`, salvo `leaktrace.rules[n].action`. Trecho já achado por taint não gera achado duplicado.
+| sem regra | `TOKEN`, `PASSWORD`, `API_KEY`... | só por `@Sensitive` | `[TOKEN]`, `[PASSWORD]` |
 
 ## Ações
 
@@ -116,7 +118,8 @@ Relatórios só contêm valores mascarados. O SARIF vai para o GitHub Code Scann
 
 ## Limitações conhecidas
 
-- Detecção sem anotação (regras varrendo o texto, como CPF montado à mão) ainda não existe (B4.2).
+- Regras só para CPF, CNPJ e cartão; token, senha e chave de API precisam de `@Sensitive`.
+- Falso positivo de regra (número que passa no dígito verificador por acaso): use `leaktrace.allowlist` ou `rules[n].action=ALERT`.
 - Campos de classe comum com `@Sensitive` não são marcados; use parâmetro, record ou getter.
 - Logs fora do SLF4J (`System.out`, `java.util.logging` direto) não são inspecionados.
 - Corpo HTTP: writers de Jetty e Undertow fora; bytes lidos como ISO-8859-1 (valor marcado com acento não é achado); valor dividido entre duas escritas não é achado.

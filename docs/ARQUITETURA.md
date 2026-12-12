@@ -64,7 +64,7 @@ Detalhes e alternativas em [ADR-001](adr/ADR-001-rastreio-por-identidade.md).
 - Mapa de chaves fracas comparadas por identidade (`WeakIdentityMap`, implementação própria). Não usar `java.util.WeakHashMap`, que compara por `equals`.
 - Não marcar strings internadas nem constantes de compilação.
 - Busca por conteúdo (ADR-004): `findIn` encontra valores marcados dentro da mensagem final do log, da exceção ou do corpo HTTP, mesmo quando a identidade se perdeu (concatenação com `+`, `String.format`, serializadores).
-- Segunda linha de defesa (pendente, B4.2): nos sinks, as `Rule`s varrem o payload textual para pegar dados que perderam o taint (ex.: reconstruídos via `char[]`). Achados por regra terão `Origin.Kind.RULE`. Hoje as regras só definem a máscara do tipo.
+- Segunda linha de defesa (B4.2): nos sinks (`SinkSupport`), as `Rule`s ativas varrem o mesmo texto depois da busca por taint, para pegar dados nunca marcados ou que perderam o taint (ex.: reconstruídos via `char[]`). Achado por regra tem `Origin.Kind.RULE`, ação padrão `MASK` (sobrescrita por `rules[].action`) e severidade da regra. Trecho já achado por taint, ou por regra anterior na ordem de carga, não é contado de novo. Valor marcado por identidade inteira não é varrido.
 
 ## Isolamento de falhas e desempenho
 
@@ -114,7 +114,7 @@ Precedência da ação: `alert-only` > `rules[].action` (achados daquela regra) 
 | Nível | Onde | Como |
 |-------|------|------|
 | Unitário | cada módulo | JUnit 5 + fakes de `leaktrace-core:test-fixtures` (`FakeSink`, `FakeRule`, `FakeReporter`, `FakeTaintLookup`, `FakeSinkInvocation`, `TestData`) |
-| Linha de base | `demo-app` | `PlantedLeaksTest` prova que os cinco vazamentos existem sem agente |
+| Linha de base | `demo-app` | `PlantedLeaksTest` prova que os seis vazamentos existem sem agente |
 | Ponta a ponta | `integration-tests` | sobe o demo-app com `-javaagent` e prova que os vazamentos são mascarados e reportados (JSON, SARIF), e que `leaktrace.*` do Spring reconfigura o agente |
 | Desempenho | `agent` (JMH) | overhead de sink (pendente, A5.1) |
 
