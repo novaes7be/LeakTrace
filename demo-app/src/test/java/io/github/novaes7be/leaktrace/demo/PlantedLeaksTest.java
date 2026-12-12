@@ -14,7 +14,7 @@ import org.springframework.boot.test.system.OutputCaptureExtension;
 import org.springframework.boot.test.web.server.LocalServerPort;
 
 /**
- * Linha de base sem agente: os três vazamentos acontecem. Quando o agente existir, os testes
+ * Linha de base sem agente: os seis vazamentos acontecem. Quando o agente existir, os testes
  * em integration-tests devem provar o oposto (valor mascarado, bloqueado ou reportado).
  */
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
@@ -33,6 +33,16 @@ class PlantedLeaksTest {
 
         assertThat(response.statusCode()).isEqualTo(201);
         assertThat(output.getOut()).contains(DemoData.CPF);
+    }
+
+    @Test
+    void leak6UnannotatedCpfReachesLog(CapturedOutput output) throws Exception {
+        HttpResponse<String> response = http.send(
+            HttpRequest.newBuilder(uri("/api/customers/lookup?cpf=" + DemoData.UNANNOTATED_CPF)).GET().build(),
+            HttpResponse.BodyHandlers.ofString());
+
+        assertThat(response.statusCode()).isEqualTo(200);
+        assertThat(output.getOut()).contains("cpf=" + DemoData.UNANNOTATED_CPF);
     }
 
     @Test
