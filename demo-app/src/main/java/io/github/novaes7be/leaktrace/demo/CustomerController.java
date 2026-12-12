@@ -17,11 +17,18 @@ class CustomerController {
 
     private static final Logger log = LoggerFactory.getLogger(CustomerController.class);
 
+    private final AuditTrail audit;
+
+    CustomerController(AuditTrail audit) {
+        this.audit = audit;
+    }
+
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
     void register(@RequestBody Customer customer) {
         // VAZAMENTO PLANTADO #1 (LOG): CPF completo no log.
         log.info("Cliente cadastrado: nome={} cpf={}", customer.name(), customer.cpf());
+        audit.customerRegistered(customer);
     }
 
     @GetMapping("/lookup")

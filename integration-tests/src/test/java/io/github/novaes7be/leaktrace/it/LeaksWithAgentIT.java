@@ -53,7 +53,7 @@ class LeaksWithAgentIT {
         assertTrue(profile.contains(TOKEN), "o demo deveria vazar o token sem o agente");
         assertEquals(TOKEN, diagnostics.headers().firstValue("X-Internal-Token").orElse(""), "header sem o agente");
         assertTrue(diagnostics.body().contains("token=" + TOKEN), "corpo Servlet sem o agente");
-        assertTrue(stdout.contains("cpf=" + CPF), "o demo deveria vazar o CPF sem o agente");
+        assertTrue(stdout.contains("nome=Ana cpf=" + CPF), "o demo deveria vazar o CPF sem o agente");
         assertTrue(body.contains("senha=" + WRONG_PASSWORD), "o demo deveria vazar a senha sem o agente");
     }
 
@@ -83,8 +83,11 @@ class LeaksWithAgentIT {
         assertTrue(stdout.contains("Consulta de cliente: cpf=***.***.***-25"), stdout);
         assertTrue(stderr.contains("HIGH CPF ***.***.***-25 em LOG log.slf4j"), stderr);
         assertTrue(stderr.contains("origem RULE br.cpf"), stderr);
-        assertFalse(stdout.contains(CPF), "CPF real no log da aplicação");
-        assertTrue(stdout.contains("cpf=" + MASKED_CPF), stdout);
+        assertFalse(stdout.contains("Cliente cadastrado: nome=Ana cpf=" + CPF), "CPF real no log da aplicação");
+        assertTrue(stdout.contains("Cliente cadastrado: nome=Ana cpf=" + MASKED_CPF), stdout);
+        // @Ignore(types = CPF) na trilha de auditoria: linha intacta e nenhum evento a mais.
+        assertTrue(stdout.contains("Auditoria: cadastro cpf=" + CPF), stdout);
+        assertFalse(stderr.contains("AuditTrail"), stderr);
         assertEquals(401, status);
         assertFalse(body.contains(WRONG_PASSWORD), "senha real no corpo do 401");
         assertTrue(body.contains("senha=[PASSWORD]"), body);
@@ -142,7 +145,7 @@ class LeaksWithAgentIT {
         String stdout = demo.stdout();
         String stderr = demo.stderr();
 
-        assertTrue(stdout.contains("cpf=" + CPF), "alert-only não deve alterar o log");
+        assertTrue(stdout.contains("nome=Ana cpf=" + CPF), "alert-only não deve alterar o log");
         assertTrue(body.contains("senha=" + WRONG_PASSWORD), "alert-only não deve alterar o 401: " + body.length());
         assertTrue(profile.contains(TOKEN), "alert-only não deve alterar /api/me");
         assertEquals(TOKEN, diagnostics.headers().firstValue("X-Internal-Token").orElse(""), "alert-only no header");
