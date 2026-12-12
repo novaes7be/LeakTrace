@@ -9,12 +9,15 @@ import java.lang.annotation.Target;
 /**
  * Suprime achados do LeakTrace no elemento anotado.
  *
- * <p>Em um campo ou parâmetro: o valor não vira fonte de taint mesmo que uma regra o detecte
- * (falso positivo conhecido). Em um método ou tipo: escritas em sinks feitas a partir dali não
- * geram evento (por exemplo, um logger de auditoria que já mascara).
+ * <p>Em um parâmetro, método ou tipo com {@code @Sensitive}: o valor não é marcado como fonte.
+ * Em um método ou tipo que chama um sink (por exemplo, uma trilha de auditoria que precisa do
+ * valor completo): a chamada feita dali segue sem alteração e sem evento para os tipos listados,
+ * inclusive em lambdas do método e em classes aninhadas. Vale o método que chama o sink
+ * diretamente, não quem chamou esse método.
  *
- * <p>Não faz: não remove taint de valores que já estavam marcados ao entrar no escopo, e não
- * desliga o agente; o rastreio continua fora do elemento anotado.
+ * <p>Não faz: não desmarca valores já marcados, não impede que as regras (CPF, CNPJ, cartão)
+ * achem o valor em outro sink, e não desliga o agente. Falso positivo de regra fora do código
+ * anotado: use a allowlist da configuração.
  */
 @Documented
 @Retention(RetentionPolicy.RUNTIME)

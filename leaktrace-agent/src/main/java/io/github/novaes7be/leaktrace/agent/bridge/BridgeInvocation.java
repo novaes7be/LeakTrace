@@ -16,7 +16,7 @@ final class BridgeInvocation implements SinkInvocation {
     private final Object[] arguments;
     private final TaintLookup taint;
     private final SinkPolicy policy;
-    private CodeLocation callSite;
+    private CallSites.Site site;
 
     BridgeInvocation(InterceptionPoint point, Object[] arguments, TaintLookup taint, SinkPolicy policy) {
         this.point = point;
@@ -42,10 +42,15 @@ final class BridgeInvocation implements SinkInvocation {
 
     @Override
     public CodeLocation callSite() {
-        if (callSite == null) {
-            callSite = CallSites.find(point.className());
+        return site().location();
+    }
+
+    /** Call site e {@code @Ignore}; a pilha é percorrida uma vez só, e só quando há achado. */
+    CallSites.Site site() {
+        if (site == null) {
+            site = CallSites.site(point.className());
         }
-        return callSite;
+        return site;
     }
 
     @Override
