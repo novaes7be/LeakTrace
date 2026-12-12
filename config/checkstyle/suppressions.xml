@@ -4,4 +4,8 @@
 <suppressions>
     <!-- Unico modulo autorizado a escrever no terminal. -->
     <suppress id="noConsoleOutput" files="[\\/]leaktrace-reporter[\\/]"/>
+    <!-- Benchmarks imprimem resultados; nao rodam em producao. -->
+    <suppress id="noConsoleOutput" files="[\\/]benchmarks[\\/]"/>
+    <!-- Codigo gerado (ex.: JMH) nao segue o estilo do projeto. -->
+    <suppress checks=".*" files="[\\/]generated-sources[\\/]"/>
 </suppressions>

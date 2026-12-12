@@ -11,6 +11,7 @@
 /leaktrace-core/                    @DEV_A
 /leaktrace-taint-engine/            @DEV_A
 /leaktrace-agent/                   @DEV_A
+/benchmarks/                        @DEV_A
 
 # Dev B: regras, processor, testes de integração
 /leaktrace-rules/                   @DEV_B
