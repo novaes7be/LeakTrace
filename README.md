@@ -102,11 +102,25 @@ Precedência: `alert-only` > ação da regra (`leaktrace.rules[n].action`) > `@S
 
 | Onde | Opções |
 |------|--------|
-| Argumentos do agente: `-javaagent:leaktrace-agent.jar=alertOnly=true,minSeverity=MEDIUM` | `alertOnly`, `minSeverity` (`LOW`..`CRITICAL`) |
+| Argumentos do agente: `-javaagent:leaktrace-agent.jar=alertOnly=true,minSeverity=MEDIUM` | `alertOnly`, `minSeverity` (`LOW`..`CRITICAL`), `config=<caminho>` |
+| Arquivo YAML: `config=<caminho>` ou `leaktrace.yml` no diretório de trabalho | mesmas chaves do Spring, abaixo (raiz `leaktrace:` opcional) |
 | Propriedades de sistema | `-Dleaktrace.report.json=<caminho>\|off`, `-Dleaktrace.report.sarif=<caminho>`, `-Dleaktrace.debug=true` |
 | Spring (`leaktrace.*`, com o starter) | `alert-only`, `minimum-severity`, `rules[n].id/enabled/severity/action`, `allowlist[n].rule-id/location-pattern/reason`, `enabled` |
 
-Argumento explícito do agente vence a propriedade do Spring de mesmo nome ([ADR-005](docs/adr/ADR-005-reconfiguracao-pelo-starter.md)). Argumento inválido desativa o agente com um aviso; a aplicação segue.
+```yaml
+leaktrace:
+  alert-only: false
+  minimum-severity: MEDIUM
+  rules:
+    - id: br.cpf
+      severity: CRITICAL
+      action: BLOCK
+  allowlist:
+    - location-pattern: com.acme.audit.*
+      reason: logger de auditoria já mascara
+```
+
+Precedência: argumento explícito do agente > propriedades do Spring (com o starter, substituem o arquivo) > arquivo YAML > padrões ([ADR-005](docs/adr/ADR-005-reconfiguracao-pelo-starter.md)). Argumento inválido desativa o agente com um aviso; arquivo ausente (quando indicado), inválido ou com chave desconhecida gera aviso e o agente segue com os padrões.
 
 ## Saídas
 
@@ -127,7 +141,7 @@ Relatórios só contêm valores mascarados. O SARIF vai para o GitHub Code Scann
 - Corpo HTTP: writers de Jetty e Undertow fora; bytes lidos como ISO-8859-1 (valor marcado com acento não é achado); valor dividido entre duas escritas não é achado.
 - Achado no corpo escrito pelo writer aponta para o wrapper do Spring, e o do Jackson para o serializer; a Action reaponta para a origem no repositório.
 - Valores com a mesma instância de `String` vindos de duas fontes mostram a primeira origem.
-- Eventos antes do contexto Spring subir usam a configuração dos argumentos do agente.
+- Eventos antes do contexto Spring subir usam a configuração dos argumentos e do arquivo YAML.
 - Java 24+: a JVM avisa sobre `sun.misc.Unsafe` usado pelo ByteBuddy embutido; é só um aviso.
 - Overhead: ~0,3 µs por chamada de log curta, ~6 µs por KB de texto; p50 do demo praticamente igual ([docs/PERFORMANCE.md](docs/PERFORMANCE.md)).
 

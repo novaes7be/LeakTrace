@@ -20,7 +20,7 @@ import java.util.Set;
  *     - id: br.cpf
  *       severity: CRITICAL
  *   allowlist:
- *     - location: com.acme.audit.*
+ *     - location-pattern: com.acme.audit.*
  *       reason: logger de auditoria já mascara
  * }</pre>
  *
