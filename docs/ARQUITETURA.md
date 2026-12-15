@@ -45,7 +45,7 @@ Correspondência entre ação e desfecho: `MASK` → `Replace`, `BLOCK` → `Blo
 
 ## Ciclo de vida em runtime
 
-1. **premain** (`agent`): lê argumentos (`-javaagent:leaktrace-agent.jar=alertOnly=true,minSeverity=MEDIUM`) sobre `LeakTraceConfig.defaults()`. Leitor YAML (A3.1) ainda não implementado.
+1. **premain** (`agent`): lê o `leaktrace.yml` (`config=<caminho>` ou o do diretório de trabalho; SnakeYAML Engine relocado, modo seguro) e aplica os argumentos explícitos por cima (`-javaagent:leaktrace-agent.jar=alertOnly=true,minSeverity=MEDIUM`). Sem arquivo, `LeakTraceConfig.defaults()`; arquivo inválido gera aviso e usa os padrões.
 2. **Descoberta**: `ServiceLoader` encontra `Rule`, `Sink` e `Reporter` empacotados no jar do agente. Todas as regras ficam carregadas; as ativas são recalculadas a cada configuração.
 3. **Bootstrap**: classes que o código instrumentado do JDK chama (motor de taint, ponte para sinks) vão para o classloader de bootstrap (`appendToBootstrapClassLoaderSearch`), ver ADR-002.
 4. **Instrumentação**: o agente traduz cada `InterceptionPoint` em matcher ByteBuddy (`Advice` inline) e instrumenta:
@@ -90,7 +90,7 @@ Detalhes e alternativas em [ADR-001](adr/ADR-001-rastreio-por-identidade.md).
 
 ## Configuração
 
-Hoje por argumentos do agente (`alertOnly`, `minSeverity`) e, em apps Spring Boot, por propriedades `leaktrace.*` via starter (ADR-005). O modelo é o mesmo `LeakTraceConfig`; em YAML do Spring:
+Por arquivo `leaktrace.yml` (lido pelo agente), argumentos do agente (`alertOnly`, `minSeverity`, `config`) e, em apps Spring Boot, propriedades `leaktrace.*` via starter (ADR-005). O modelo é o mesmo `LeakTraceConfig`, com as mesmas chaves no arquivo e no Spring:
 
 ```yaml
 leaktrace:

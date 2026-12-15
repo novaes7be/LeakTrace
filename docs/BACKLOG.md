@@ -61,9 +61,9 @@ Marco: motor, regras e reporter de terminal funcionando em testes unitários, s�
 Marco: o demo-app sobe com o agente sem quebrar; fontes `@Sensitive` são marcadas e propagadas.
 
 ### A3.1 Esqueleto do agente (agent)
-- [ ] `premain` e `agentmain`; argumento `config=<caminho>`. *(M50: `premain`/`agentmain` e argumentos `alertOnly`, `minSeverity`; falta `config=`.)*
+- [x] `premain` e `agentmain`; argumento `config=<caminho>`. *(Sem `config=`, usa `leaktrace.yml` do diretório de trabalho se existir.)*
 - [x] Jar shaded com ByteBuddy e Jackson relocados para `io.github.novaes7be.leaktrace.shaded.*`; teste confere que nenhuma classe fora de `io/github/novaes7be/` existe no jar.
-- [ ] Carrega `LeakTraceConfig` de YAML; arquivo ausente → `defaults()`; YAML inválido → aviso e `defaults()`, sem derrubar.
+- [x] Carrega `LeakTraceConfig` de YAML; arquivo ausente → `defaults()`; YAML inválido → aviso e `defaults()`, sem derrubar. *(`YamlConfig`, SnakeYAML Engine relocado; chave desconhecida também conta como inválido.)*
 - [x] Shutdown hook chama `Reporter#close()`.
 
 ### A3.2 Bootstrap e propagação (agent). Depende de A2.2, A3.1

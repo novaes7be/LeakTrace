@@ -45,7 +45,7 @@ As tarefas de B e C feitas no M50 são as do caminho crítico (sem elas não há
 ### Fora do M50, de propósito
 
 - Vazamento #2 (HTTP): é a primeira tarefa do dev C depois do M50 (C4.1), com o sink LOG como modelo.
-- YAML de configuração: no M50 o agente usa `LeakTraceConfig.defaults()` mais argumentos do agente (`alertOnly=true`). O leitor YAML entra com A5.x.
+- YAML de configuração: no M50 o agente usava `LeakTraceConfig.defaults()` mais argumentos do agente. O leitor YAML entrou depois (A3.1, `YamlConfig`).
 - Propagação instrumentada em `String`/`StringBuilder` (A3.2): substituída pela busca por conteúdo (D1) no M50.
 
 ---
