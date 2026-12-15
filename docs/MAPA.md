@@ -14,7 +14,7 @@ Pacote base: `io.github.novaes7be.leaktrace.<pacote>`.
 | `leaktrace-taint-engine/` | `engine` | A | mapa fraco por identidade e busca por conteúdo | core | `TaintEngine`, `WeakIdentityMap`, `ContentIndex` |
 | `leaktrace-agent/` | `agent` | A | premain, ByteBuddy, jar shaded, ponte no bootstrap | todos (montagem) | `LeakTraceAgent`, `AgentStarter`, `Installer`, `ConfigPolicy`, `EventPipeline`, `bridge.LeakTraceBridge` |
 | `leaktrace-rules/` | `rules` | B | detectores e allowlist | core | `CpfRule`, `CnpjRule`, `CardRule`, `AllowlistMatcher` |
-| `leaktrace-processor/` | `processor` | B | validação de anotações no build | core | (semana 5) |
+| `leaktrace-processor/` | `processor` | B | validação de anotações no build (erro de tipo, avisos de `@Ignore`, campo e `toString`) | nenhuma em runtime | `LeakTraceProcessor`, `ToStringCheck` |
 | `leaktrace-sinks/` | `sinks` | C | LOG, HTTP_RESPONSE, EXCEPTION | core | `Slf4jLogSink`, `ThrowableMessageSink`, `JacksonStringSink`, `ServletBodySink`, `ServletHeaderSink`, `Masker` |
 | `leaktrace-reporter/` | `reporter` | C | terminal, JSON, SARIF | core | `TerminalReporter`, `json.JsonReporter`, `sarif.SarifReporter` |
 | `leaktrace-spring-boot-starter/` | `spring` | C | propriedades `leaktrace.*` entregues ao agente (ADR-005) | montagem | `LeakTraceAutoConfiguration`, `LeakTraceProperties` |
