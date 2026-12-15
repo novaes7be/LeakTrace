@@ -104,6 +104,35 @@ class AgentJarIT {
         assertTrue(run.stderr.contains("Resumo: 1 achado"), run.stderr);
     }
 
+    @Test
+    void yamlFileConfiguresTheRelocatedReader() throws Exception {
+        Path config = dir.resolve("leaktrace-allow.yml");
+        Files.writeString(config, """
+            leaktrace:
+              allowlist:
+                - location-pattern: %s#main
+                  reason: teste do leitor YAML no jar
+            """.formatted(LEAK_MAIN));
+
+        Run run = runChild("=config=" + config, LEAK_MAIN);
+
+        assertEquals(0, run.exit, run.stderr);
+        assertTrue(run.stderr.contains("Resumo: 0 achados"), run.stderr);
+        assertFalse(run.stderr.contains("desativado") || run.stderr.contains("inválida"), run.stderr);
+    }
+
+    @Test
+    void invalidYamlWarnsAndKeepsTheAgentOn() throws Exception {
+        Path config = dir.resolve("leaktrace-bad.yml");
+        Files.writeString(config, "leaktrace: [");
+
+        Run run = runChild("=config=" + config, LEAK_MAIN);
+
+        assertEquals(0, run.exit, run.stderr);
+        assertTrue(run.stderr.contains("configuração inválida"), run.stderr);
+        assertTrue(run.stderr.contains("Resumo: 1 achado"), run.stderr);
+    }
+
     private Run runChild(String agentArgs) throws Exception {
         return runChild(agentArgs, ChildMain.class.getName());
     }

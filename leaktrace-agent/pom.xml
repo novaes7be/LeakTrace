@@ -56,6 +56,11 @@
             <artifactId>byte-buddy</artifactId>
         </dependency>
         <dependency>
+            <!-- Leitor do leaktrace.yml (A3.1); relocado no jar do agente. -->
+            <groupId>org.snakeyaml</groupId>
+            <artifactId>snakeyaml-engine</artifactId>
+        </dependency>
+        <dependency>
             <groupId>io.github.novaes7be</groupId>
             <artifactId>leaktrace-core</artifactId>
             <classifier>test-fixtures</classifier>
@@ -146,6 +151,7 @@
                                     <include>io.github.novaes7be:leaktrace-sinks</include>
                                     <include>io.github.novaes7be:leaktrace-reporter</include>
                                     <include>net.bytebuddy:byte-buddy</include>
+                                    <include>org.snakeyaml:snakeyaml-engine</include>
                                 </includes>
                             </artifactSet>
                             <filters>
@@ -172,6 +178,10 @@
                                 <relocation>
                                     <pattern>net.bytebuddy</pattern>
                                     <shadedPattern>io.github.novaes7be.leaktrace.shaded.bytebuddy</shadedPattern>
+                                </relocation>
+                                <relocation>
+                                    <pattern>org.snakeyaml</pattern>
+                                    <shadedPattern>io.github.novaes7be.leaktrace.shaded.snakeyaml</shadedPattern>
                                 </relocation>
                             </relocations>
                             <transformers>
