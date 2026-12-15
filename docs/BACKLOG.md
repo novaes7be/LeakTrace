@@ -84,9 +84,9 @@ Marco: o demo-app sobe com o agente sem quebrar; fontes `@Sensitive` são marcad
 - [x] Roda no CI em Java 17 e 21.
 
 ### B3.2 Processor: validações básicas (processor)
-- [ ] Erro de compilação: `@Sensitive` em tipo que não é `CharSequence`, `char[]`, `byte[]` ou wrapper de dado.
-- [ ] Aviso: `@Sensitive` e `@Ignore` no mesmo elemento.
-- [ ] Testes com `javax.tools.JavaCompiler` em memória.
+- [x] Erro de compilação: `@Sensitive` em tipo que não é `CharSequence`, `char[]`, `byte[]` ou wrapper de dado. *(Wrappers (`Optional`, tipos de valor) também dão erro: o agente não os marca, aceitar seria prometer rastreio que não existe.)*
+- [x] Aviso: `@Sensitive` e `@Ignore` no mesmo elemento. *(Também avisa `@Sensitive` em campo de classe comum, que o agente ainda não rastreia.)*
+- [x] Testes com `javax.tools.JavaCompiler` em memória. *(`LeakTraceProcessorTest`.)*
 
 ### C3.1 Sink LOG (sinks). Depende de C2.2
 - [ ] `InterceptionPoint`s para SLF4J `Logger` (todos os níveis, com e sem argumentos), Logback `Appender`, `System.out/err` `PrintStream.print*`. *(M50: SLF4J `Logger`; `Appender` e `PrintStream` pendentes, ver PLANO-DETALHADO.)*
@@ -151,8 +151,8 @@ Marco: os três vazamentos detectados; SARIF válido; starter funcionando; overh
 - [x] `@Ignore` no demo suprime o evento. *(No método que chama o log, `AuditTrail`; linha intacta e sem evento. Em campo, só impede a marcação: ADR-006.)*
 
 ### B5.2 Processor completo (processor)
-- [ ] Processor registrado em `META-INF/services`; demo-app compila com ele ativo.
-- [ ] Aviso quando classe com `@Sensitive` sobrescreve `toString` expondo o campo (heurística documentada).
+- [x] Processor registrado em `META-INF/services`; demo-app compila com ele ativo. *(No demo, nomeado em `annotationProcessors`: o JDK 23+ não descobre processors do classpath sozinho.)*
+- [x] Aviso quando classe com `@Sensitive` sobrescreve `toString` expondo o campo (heurística documentada). *(Corpo de `toString()` cita o campo, o accessor ou o getter; ver `ToStringCheck`.)*
 
 ### C5.1 Reporter SARIF (reporter). Depende de C4.2
 - [x] Gera SARIF 2.1.0 conforme mapeamento do ADR-003, com `codeFlows` e `partialFingerprints`.
