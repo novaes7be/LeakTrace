@@ -35,6 +35,14 @@
     </dependencyManagement>
 
     <dependencies>
+        <!-- Processor no classpath de compilação; não vai para o jar. -->
+        <dependency>
+            <groupId>io.github.novaes7be</groupId>
+            <artifactId>leaktrace-processor</artifactId>
+            <version>${project.version}</version>
+            <scope>provided</scope>
+            <optional>true</optional>
+        </dependency>
         <dependency>
             <groupId>io.github.novaes7be</groupId>
             <artifactId>leaktrace-annotations</artifactId>
@@ -58,6 +66,17 @@
 
     <build>
         <plugins>
+            <plugin>
+                <!-- Processor do LeakTrace ativo: valida @Sensitive/@Ignore no build (B5.2). -->
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-compiler-plugin</artifactId>
+                <configuration>
+                    <!-- Nomeado explicitamente: funciona em JDK 17 a 25 (o JDK 23+ não descobre processors sozinho). -->
+                    <annotationProcessors>
+                        <annotationProcessor>io.github.novaes7be.leaktrace.processor.LeakTraceProcessor</annotationProcessor>
+                    </annotationProcessors>
+                </configuration>
+            </plugin>
             <plugin>
                 <groupId>org.apache.maven.plugins</groupId>
                 <artifactId>maven-enforcer-plugin</artifactId>
