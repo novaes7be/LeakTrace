@@ -22,7 +22,7 @@ final class AgentStarter {
      * @return o pipeline, para o chamador (ou o teste) poder fechá-lo
      */
     static EventPipeline start(String args, Instrumentation instrumentation, Path bootstrapJar) throws IOException {
-        LeakTraceConfig config = AgentArgs.parse(args);
+        LeakTraceConfig config = AgentArgs.load(args, Path.of(""), AgentLog::warn);
         Components components = Components.load(AgentStarter.class.getClassLoader());
         EventPipeline pipeline = new EventPipeline(config, components.reporters());
         LeakTraceBridge.install(new TaintEngine(), components.sinks(),
