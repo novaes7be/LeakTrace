@@ -14,10 +14,33 @@
     <name>LeakTrace :: leaktrace-processor</name>
     <description>Annotation processor (tempo de build).</description>
 
+    <build>
+        <plugins>
+            <plugin>
+                <!-- O próprio processor não roda ao compilar este módulo (o service file já está no classpath). -->
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-compiler-plugin</artifactId>
+                <executions>
+                    <execution>
+                        <id>default-compile</id>
+                        <configuration>
+                            <proc>none</proc>
+                        </configuration>
+                    </execution>
+                </executions>
+            </plugin>
+        </plugins>
+    </build>
+
     <dependencies>
         <dependency>
             <groupId>io.github.novaes7be</groupId>
             <artifactId>leaktrace-core</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>io.github.novaes7be</groupId>
+            <artifactId>leaktrace-annotations</artifactId>
+            <scope>test</scope>
         </dependency>
         <dependency>
             <groupId>io.github.novaes7be</groupId>
