@@ -40,7 +40,7 @@ Detalhe por dev e critérios de aceite em [BACKLOG.md](BACKLOG.md). Arquitetura 
 
 ## Definição de pronto (toda tarefa)
 
-- PR único, commits convencionais, CI verde (Java 17 e 21), 1 aprovação do revisor cruzado e do dono.
+- PR único, commits convencionais, CI verde (Java 17, 21 e 25), 1 aprovação do revisor cruzado e do dono.
 - Teste automatizado cobrindo o critério de aceite; cobertura do módulo dentro da meta (80% linhas, 70% branches).
 - Regras de dependência respeitadas (verificadas no build).
 - Nenhum valor real de dado sensível no código, em testes ou na saída.

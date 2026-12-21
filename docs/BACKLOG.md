@@ -171,8 +171,8 @@ Marco: os três vazamentos detectados; SARIF válido; starter funcionando; overh
 Marco: 0.1.0 publicado no Maven Central; Action usável em outro repositório.
 
 ### A6.1 Robustez multi-JDK (agent)
-- [ ] CI com Java 17, 21 e 25 para agent e integration-tests.
-- [ ] Teste de aplicação com ByteBuddy próprio em outra versão (sem conflito graças à relocação).
+- [x] CI com Java 17, 21 e 25 para agent e integration-tests. *(Build completo nas três versões.)*
+- [x] Teste de aplicação com ByteBuddy próprio em outra versão (sem conflito graças à relocação). *(`OwnByteBuddyIT`: app com ByteBuddy 1.18.11, agente com o relocado.)*
 
 ### A6.2 Release 0.1.0 (raiz)
 - [ ] Tag `v0.1.0`, artefatos no Central, notas de release.
