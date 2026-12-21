@@ -16,12 +16,23 @@
 
     <!-- Os jars do agente e do demo sao usados como arquivos (JVM filha), nunca no classpath:
          as dependencias existem para ordenar o reactor e sao copiadas em target/it-jars. -->
+    <properties>
+        <app.bytebuddy.version>1.18.11</app.bytebuddy.version>
+    </properties>
+
     <dependencies>
         <!-- Leitura do relatório JSON gravado pela JVM filha. -->
         <dependency>
             <groupId>io.github.novaes7be</groupId>
             <artifactId>leaktrace-reporter</artifactId>
             <version>${project.version}</version>
+            <scope>test</scope>
+        </dependency>
+        <!-- ByteBuddy da própria aplicação, em versão diferente da embutida (relocada) no agente (A6.1). -->
+        <dependency>
+            <groupId>net.bytebuddy</groupId>
+            <artifactId>byte-buddy</artifactId>
+            <version>${app.bytebuddy.version}</version>
             <scope>test</scope>
         </dependency>
         <dependency>
@@ -90,6 +101,7 @@
                     <systemPropertyVariables>
                         <leaktrace.agent.jar>${project.build.directory}/it-jars/leaktrace-agent.jar</leaktrace.agent.jar>
                         <leaktrace.demo.jar>${project.build.directory}/it-jars/demo-app.jar</leaktrace.demo.jar>
+                        <app.bytebuddy.version>${app.bytebuddy.version}</app.bytebuddy.version>
                     </systemPropertyVariables>
                 </configuration>
                 <executions>

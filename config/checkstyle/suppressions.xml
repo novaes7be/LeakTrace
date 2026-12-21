@@ -6,6 +6,8 @@
     <suppress id="noConsoleOutput" files="[\\/]leaktrace-reporter[\\/]"/>
     <!-- Benchmarks imprimem resultados; nao rodam em producao. -->
     <suppress id="noConsoleOutput" files="[\\/]benchmarks[\\/]"/>
+    <!-- Aplicacoes de teste rodadas em JVM filha pelos ITs; o stdout delas e o que o teste confere. -->
+    <suppress id="noConsoleOutput" files="[\\/]integration-tests[\\/].*App\.java$"/>
     <!-- Codigo gerado (ex.: JMH) nao segue o estilo do projeto. -->
     <suppress checks=".*" files="[\\/]generated-sources[\\/]"/>
 </suppressions>
