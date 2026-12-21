@@ -2,7 +2,7 @@
 
 ## Ambiente
 
-- Java 17+ (CI roda 17 e 21) e Git. Maven vem pelo wrapper.
+- Java 17+ (CI roda 17, 21 e 25) e Git. Maven vem pelo wrapper.
 - Build completo: `./mvnw clean verify` (compila, Checkstyle, testes, cobertura, regras de dependência).
 - Um módulo: `./mvnw -pl leaktrace-<modulo> -am verify`.
 

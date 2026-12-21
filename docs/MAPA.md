@@ -58,7 +58,7 @@ Usar os fakes em outro módulo:
 | `pom.xml` | parent: versões, plugins, enforcer, Checkstyle, JaCoCo |
 | `mvnw`, `.mvn/` | Maven wrapper (Maven 3.10.0) |
 | `config/checkstyle/` | regras de estilo e supressões |
-| `.github/workflows/ci.yml` | build e testes em PR, Java 17 e 21; testes da Action |
+| `.github/workflows/ci.yml` | build e testes em PR, Java 17, 21 e 25; testes da Action |
 | `.github/workflows/leaktrace-demo.yml` | demo com o agente e a Action (SARIF no Code Scanning, comentário no PR) |
 | `.github/CODEOWNERS` | donos por módulo |
 | `.github/pull_request_template.md`, `.github/ISSUE_TEMPLATE/` | templates |

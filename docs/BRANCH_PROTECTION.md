@@ -10,7 +10,7 @@ Configuração esperada no GitHub (Settings > Branches > Branch protection rules
 | Aprovações necessárias | 1 |
 | Descartar aprovações quando houver novos commits | sim |
 | Exigir revisão de Code Owners | sim (ver `.github/CODEOWNERS`) |
-| Exigir status checks antes do merge | `build (Java 17)` e `build (Java 21)` |
+| Exigir status checks antes do merge | `build (Java 17)`, `build (Java 21)` e `build (Java 25)` |
 | Exigir branch atualizado com `main` | sim |
 | Exigir conversas resolvidas | sim |
 | Exigir histórico linear | sim (squash ou rebase) |
@@ -30,7 +30,7 @@ gh api -X PUT repos/novaes7be/LeakTrace/branches/main/protection \
 {
   "required_status_checks": {
     "strict": true,
-    "contexts": ["build (Java 17)", "build (Java 21)"]
+    "contexts": ["build (Java 17)", "build (Java 21)", "build (Java 25)"]
   },
   "enforce_admins": true,
   "required_pull_request_reviews": {

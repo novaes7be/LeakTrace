@@ -122,6 +122,6 @@ Dados de teste são sempre sintéticos (`DemoData`, `TestData`).
 
 ## Build e qualidade
 
-`./mvnw clean verify` executa: enforcer (versões de Java/Maven/plugins, convergência, fronteiras de módulo) → Checkstyle (inclui `src/testFixtures`) → compilação `--release 17` → testes → JaCoCo (80% linhas, 70% branches por módulo). CI em GitHub Actions com Java 17 e 21; proteção do `main` em [BRANCH_PROTECTION.md](BRANCH_PROTECTION.md).
+`./mvnw clean verify` executa: enforcer (versões de Java/Maven/plugins, convergência, fronteiras de módulo) → Checkstyle (inclui `src/testFixtures`) → compilação `--release 17` → testes → JaCoCo (80% linhas, 70% branches por módulo). CI em GitHub Actions com Java 17, 21 e 25; proteção do `main` em [BRANCH_PROTECTION.md](BRANCH_PROTECTION.md).
 
 O `demo-app` e o `spring-boot-starter` usam o BOM do Spring Boot 4.1.2 e JUnit 6 (exigido pelo Boot 4); os demais módulos usam JUnit 5.
