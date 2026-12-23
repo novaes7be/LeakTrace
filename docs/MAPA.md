@@ -59,6 +59,7 @@ Usar os fakes em outro módulo:
 | `mvnw`, `.mvn/` | Maven wrapper (Maven 3.10.0) |
 | `config/checkstyle/` | regras de estilo e supressões |
 | `.github/workflows/ci.yml` | build e testes em PR, Java 17, 21 e 25; testes da Action |
+| `.github/workflows/release.yml` | publicação no Maven Central por tag `v*` ([RELEASE.md](RELEASE.md)) |
 | `.github/workflows/leaktrace-demo.yml` | demo com o agente e a Action (SARIF no Code Scanning, comentário no PR) |
 | `.github/CODEOWNERS` | donos por módulo |
 | `.github/pull_request_template.md`, `.github/ISSUE_TEMPLATE/` | templates |
@@ -72,6 +73,7 @@ Usar os fakes em outro módulo:
 |-----------|----------|
 | [PLANO.md](PLANO.md) | objetivo, cronograma de 6 semanas, definição de pronto, riscos |
 | [PERFORMANCE.md](PERFORMANCE.md) | overhead medido e como reproduzir |
+| [RELEASE.md](RELEASE.md) | publicação no Maven Central: preparo único e passos por versão |
 | [ARQUITETURA.md](ARQUITETURA.md) | camadas, contratos, ciclo de vida, empacotamento, testes |
 | [BACKLOG.md](BACKLOG.md) | tarefas por dev, semanas 2 a 6, com critérios de aceite |
 | [PLANO-DETALHADO.md](PLANO-DETALHADO.md) | escopo do M50 (~50%), decisões pendentes, mapa de classes e classloaders, fases, plano dos devs B e C |
