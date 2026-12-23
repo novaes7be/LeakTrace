@@ -18,6 +18,11 @@
          as dependencias existem para ordenar o reactor e sao copiadas em target/it-jars. -->
     <properties>
         <app.bytebuddy.version>1.18.11</app.bytebuddy.version>
+        <!-- Nao publicado: sem sources, javadoc nem assinatura no perfil release. -->
+        <maven.source.skip>true</maven.source.skip>
+        <maven.javadoc.skip>true</maven.javadoc.skip>
+        <gpg.skip>true</gpg.skip>
+        <maven.deploy.skip>true</maven.deploy.skip>
     </properties>
 
     <dependencies>

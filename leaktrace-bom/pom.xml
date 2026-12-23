@@ -23,6 +23,21 @@
         </license>
     </licenses>
 
+    <developers>
+        <developer>
+            <id>novaes7be</id>
+            <name>novaes7be</name>
+            <url>https://github.com/novaes7be</url>
+        </developer>
+    </developers>
+
+    <scm>
+        <connection>scm:git:https://github.com/novaes7be/LeakTrace.git</connection>
+        <developerConnection>scm:git:git@github.com:novaes7be/LeakTrace.git</developerConnection>
+        <url>https://github.com/novaes7be/LeakTrace</url>
+        <tag>HEAD</tag>
+    </scm>
+
     <dependencyManagement>
         <dependencies>
             <dependency>
@@ -72,4 +87,47 @@
             </dependency>
         </dependencies>
     </dependencyManagement>
+
+    <!-- Mesmo perfil release do parent (o BOM nao herda dele); versoes em sincronia com o parent. -->
+    <profiles>
+        <profile>
+            <id>release</id>
+            <properties>
+                <central.skipPublishing>false</central.skipPublishing>
+                <central.autoPublish>false</central.autoPublish>
+            </properties>
+            <build>
+                <plugins>
+                    <plugin>
+                        <groupId>org.apache.maven.plugins</groupId>
+                        <artifactId>maven-gpg-plugin</artifactId>
+                        <version>3.2.7</version>
+                        <executions>
+                            <execution>
+                                <id>sign-artifacts</id>
+                                <phase>verify</phase>
+                                <goals>
+                                    <goal>sign</goal>
+                                </goals>
+                                <configuration>
+                                    <bestPractices>true</bestPractices>
+                                </configuration>
+                            </execution>
+                        </executions>
+                    </plugin>
+                    <plugin>
+                        <groupId>org.sonatype.central</groupId>
+                        <artifactId>central-publishing-maven-plugin</artifactId>
+                        <version>0.9.0</version>
+                        <extensions>true</extensions>
+                        <configuration>
+                            <publishingServerId>central</publishingServerId>
+                            <skipPublishing>${central.skipPublishing}</skipPublishing>
+                            <autoPublish>${central.autoPublish}</autoPublish>
+                        </configuration>
+                    </plugin>
+                </plugins>
+            </build>
+        </profile>
+    </profiles>
 </project>

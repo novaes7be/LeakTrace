@@ -13,4 +13,10 @@
     <packaging>pom</packaging>
     <name>LeakTrace :: leaktrace-action</name>
     <description>GitHub Action que comenta achados no PR.</description>
+
+    <properties>
+        <!-- A Action e distribuida pelo GitHub, nao pelo Maven Central. -->
+        <maven.deploy.skip>true</maven.deploy.skip>
+        <gpg.skip>true</gpg.skip>
+    </properties>
 </project>

@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
-         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd"
+         child.project.url.inherit.append.path="false">
     <modelVersion>4.0.0</modelVersion>
 
     <groupId>io.github.novaes7be</groupId>
@@ -20,7 +21,16 @@
         </license>
     </licenses>
 
-    <scm>
+    <developers>
+        <developer>
+            <id>novaes7be</id>
+            <name>novaes7be</name>
+            <url>https://github.com/novaes7be</url>
+        </developer>
+    </developers>
+
+    <scm child.scm.connection.inherit.append.path="false" child.scm.developerConnection.inherit.append.path="false"
+         child.scm.url.inherit.append.path="false">
         <connection>scm:git:https://github.com/novaes7be/LeakTrace.git</connection>
         <developerConnection>scm:git:git@github.com:novaes7be/LeakTrace.git</developerConnection>
         <url>https://github.com/novaes7be/LeakTrace</url>
@@ -72,6 +82,8 @@
         <maven-dependency-plugin.version>3.8.1</maven-dependency-plugin.version>
         <maven-install-plugin.version>3.1.4</maven-install-plugin.version>
         <maven-deploy-plugin.version>3.1.4</maven-deploy-plugin.version>
+        <maven-gpg-plugin.version>3.2.7</maven-gpg-plugin.version>
+        <central-publishing-maven-plugin.version>0.9.0</central-publishing-maven-plugin.version>
         <maven-enforcer-plugin.version>3.6.2</maven-enforcer-plugin.version>
         <maven-site-plugin.version>3.21.0</maven-site-plugin.version>
         <build-helper-maven-plugin.version>3.6.1</build-helper-maven-plugin.version>
@@ -401,4 +413,89 @@
             </plugin>
         </plugins>
     </build>
+
+    <profiles>
+        <!--
+            Publicacao no Maven Central (A5.2): ./mvnw -Prelease deploy
+            Dry-run sem chave nem credenciais: ./mvnw -Prelease -Dgpg.skip -Dcentral.skipPublishing=true deploy
+            Credenciais: <server id="central"> no settings.xml (token do Central Portal).
+            Assinatura: chave GPG no agente gpg, ou MAVEN_GPG_KEY/MAVEN_GPG_PASSPHRASE (bestPractices).
+            Ver docs/RELEASE.md.
+        -->
+        <profile>
+            <id>release</id>
+            <properties>
+                <central.skipPublishing>false</central.skipPublishing>
+                <central.autoPublish>false</central.autoPublish>
+            </properties>
+            <build>
+                <plugins>
+                    <plugin>
+                        <groupId>org.apache.maven.plugins</groupId>
+                        <artifactId>maven-source-plugin</artifactId>
+                        <executions>
+                            <execution>
+                                <id>attach-sources</id>
+                                <goals>
+                                    <goal>jar-no-fork</goal>
+                                </goals>
+                            </execution>
+                        </executions>
+                    </plugin>
+                    <plugin>
+                        <groupId>org.apache.maven.plugins</groupId>
+                        <artifactId>maven-javadoc-plugin</artifactId>
+                        <executions>
+                            <execution>
+                                <id>attach-javadocs</id>
+                                <goals>
+                                    <goal>jar</goal>
+                                </goals>
+                                <configuration>
+                                    <release>${maven.compiler.release}</release>
+                                    <doclint>all,-missing</doclint>
+                                    <quiet>true</quiet>
+                                </configuration>
+                            </execution>
+                        </executions>
+                    </plugin>
+                    <plugin>
+                        <groupId>org.apache.maven.plugins</groupId>
+                        <artifactId>maven-gpg-plugin</artifactId>
+                        <version>${maven-gpg-plugin.version}</version>
+                        <executions>
+                            <execution>
+                                <id>sign-artifacts</id>
+                                <phase>verify</phase>
+                                <goals>
+                                    <goal>sign</goal>
+                                </goals>
+                                <configuration>
+                                    <bestPractices>true</bestPractices>
+                                </configuration>
+                            </execution>
+                        </executions>
+                    </plugin>
+                    <plugin>
+                        <groupId>org.sonatype.central</groupId>
+                        <artifactId>central-publishing-maven-plugin</artifactId>
+                        <version>${central-publishing-maven-plugin.version}</version>
+                        <extensions>true</extensions>
+                        <configuration>
+                            <publishingServerId>central</publishingServerId>
+                            <skipPublishing>${central.skipPublishing}</skipPublishing>
+                            <!-- Sobe e valida; a publicacao final e um clique no Central Portal. -->
+                            <autoPublish>${central.autoPublish}</autoPublish>
+                            <excludeArtifacts>
+                                <artifact>leaktrace-action</artifact>
+                                <artifact>integration-tests</artifact>
+                                <artifact>demo-app</artifact>
+                                <artifact>benchmarks</artifact>
+                            </excludeArtifacts>
+                        </configuration>
+                    </plugin>
+                </plugins>
+            </build>
+        </profile>
+    </profiles>
 </project>
