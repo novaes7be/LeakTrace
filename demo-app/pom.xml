@@ -20,6 +20,10 @@
         <junit.version>6.0.3</junit.version>
         <!-- App de demonstracao: nunca publicar. -->
         <maven.deploy.skip>true</maven.deploy.skip>
+        <!-- Nao publicado: sem sources, javadoc nem assinatura no perfil release. -->
+        <maven.source.skip>true</maven.source.skip>
+        <maven.javadoc.skip>true</maven.javadoc.skip>
+        <gpg.skip>true</gpg.skip>
     </properties>
 
     <dependencyManagement>

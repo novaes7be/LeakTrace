@@ -1,0 +1,45 @@
+name: Release
+
+# Publica no Maven Central ao empurrar uma tag vX.Y.Z (ver docs/RELEASE.md).
+# Sobe e valida o bundle; a publicação final é um clique no Central Portal (autoPublish=false).
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: read
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    environment: release
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: maven
+          server-id: central
+          server-username: CENTRAL_USERNAME
+          server-password: CENTRAL_TOKEN
+
+      - name: Versão do pom igual à tag
+        run: |
+          tag="${GITHUB_REF_NAME#v}"
+          version="$(./mvnw -q -B -ntp help:evaluate -Dexpression=project.version -DforceStdout)"
+          bom="$(./mvnw -q -B -ntp -f leaktrace-bom/pom.xml help:evaluate -Dexpression=project.version -DforceStdout)"
+          if [ "$version" != "$tag" ] || [ "$bom" != "$tag" ]; then
+            echo "tag $tag, parent $version, bom $bom: alinhe as versões antes da tag" >&2
+            exit 1
+          fi
+
+      - name: Build, assinatura e envio ao Central
+        run: ./mvnw -B -ntp -Prelease clean deploy
+        env:
+          CENTRAL_USERNAME: ${{ secrets.CENTRAL_USERNAME }}
+          CENTRAL_TOKEN: ${{ secrets.CENTRAL_TOKEN }}
+          MAVEN_GPG_KEY: ${{ secrets.MAVEN_GPG_KEY }}
+          MAVEN_GPG_PASSPHRASE: ${{ secrets.MAVEN_GPG_PASSPHRASE }}

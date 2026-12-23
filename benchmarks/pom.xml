@@ -17,6 +17,10 @@
     <properties>
         <jmh.version>1.37</jmh.version>
         <maven.deploy.skip>true</maven.deploy.skip>
+        <!-- Nao publicado: sem sources, javadoc nem assinatura no perfil release. -->
+        <maven.source.skip>true</maven.source.skip>
+        <maven.javadoc.skip>true</maven.javadoc.skip>
+        <gpg.skip>true</gpg.skip>
         <maven.install.skip>true</maven.install.skip>
         <!-- Codigo de medicao, rodado a mao (docs/PERFORMANCE.md); sem testes, sem meta de cobertura. -->
         <jacoco.skip>true</jacoco.skip>
