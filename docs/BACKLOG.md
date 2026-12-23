@@ -141,9 +141,9 @@ Marco: os três vazamentos detectados; SARIF válido; starter funcionando; overh
 - [ ] Meta do PLANO atingida ou ADR explicando o desvio e o plano. *(p50 dentro; p99 inconclusivo: o ruído da máquina (±30%) supera a meta. Falta medir com gerador de carga separado, ver PERFORMANCE.md.)*
 
 ### A5.2 Preparar publicação (bom, agent, raiz)
-- [ ] `sources`, `javadoc` e assinatura GPG em perfil `release`; `central-publishing-maven-plugin` configurado.
+- [x] `sources`, `javadoc` e assinatura GPG em perfil `release`; `central-publishing-maven-plugin` configurado. *(Também no `leaktrace-bom`, que não herda do parent; workflow `release.yml` por tag; passo a passo em `docs/RELEASE.md`.)*
 - [ ] Namespace `io.github.novaes7be` verificado no Central Portal (manual, registrar no PR).
-- [ ] Dry-run de deploy sem erros.
+- [x] Dry-run de deploy sem erros. *(Local, com versão 0.1.0 numa cópia, sem assinatura nem envio: `sources` e `javadoc` gerados em todos os módulos publicáveis. A validação final do bundle acontece no Central Portal, com publicação manual.)*
 
 ### B5.1 Integração: vazamento #2 e allowlist (integration-tests). Depende de C4.1
 - [x] Com agente: token interno não aparece no JSON de `/api/me`; evento HTTP_RESPONSE reportado. *(`LeaksWithAgentIT`.)*
